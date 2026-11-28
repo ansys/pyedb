@@ -500,7 +500,7 @@ class HfssSimulationSetup(SimulationSetup):
         """
         terminals = []
         for i in self._pedb.layout.terminals:
-            if i.terminal_type == "bundle":
+            if i.terminal_type == "BundleTerminal":
                 for j in i.terminals:
                     terminals.append(j)
             else:
