@@ -528,7 +528,7 @@ class HfssSimulationSetup(SimulationSetup):
         self.add_length_mesh_operation(
             net_layer_list=net_layer_dict,
             name=f"{self.name}_AutoMeshOp",
-            max_length=f"{round(float((smallest_width * trace_ratio_seeding)), 9) * 1e6}um",
+            max_length=f"{round((float(smallest_width) * trace_ratio_seeding), 9) * 1e6}um",
         )
         if f"{self.name}_AutoMeshOp" in self.mesh_operations:
             return True
