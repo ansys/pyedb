@@ -525,7 +525,7 @@ class HfssSimulationSetup(SimulationSetup):
                 for inst in self._pedb.layout.padstack_instances:
                     if inst.net_name == net:
                         inst.side_number = signal_via_side_number
-        meshop.max_length = f"{round(float((smallest_width * trace_ratio_seeding)), 9) * 1e6}um"
+        meshop.max_length = f"{round((float(smallest_width) * trace_ratio_seeding), 9) * 1e6}um"
         meshop.net_layer_info = layer_info
         self.mesh_operations = [meshop]
         if self.mesh_operations:
