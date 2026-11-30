@@ -498,7 +498,15 @@ class HfssSimulationSetup(SimulationSetup):
         >>> setup.mesh_operations[0].max_length
         '2.5um'
         """
-        net_for_mesh_seeding = list(set([term.net.name for term in list(self._pedb.terminals.values())]))
+        terminals = []
+        for i in self._pedb.layout.terminals:
+            if i.terminal_type == "BundleTerminal":
+                for j in i.terminals:
+                    terminals.append(j)
+            else:
+                terminals.append(i)
+
+        net_for_mesh_seeding = list(set([term.net.name for term in terminals]))
         if not net_for_mesh_seeding:
             raise ValueError("No terminals found to seed the mesh operation.")
         net_layer_dict = {}
@@ -520,7 +528,7 @@ class HfssSimulationSetup(SimulationSetup):
         self.add_length_mesh_operation(
             net_layer_list=net_layer_dict,
             name=f"{self.name}_AutoMeshOp",
-            max_length=f"{round(float((smallest_width * trace_ratio_seeding)), 9) * 1e6}um",
+            max_length=f"{round((float(smallest_width) * trace_ratio_seeding), 9) * 1e6}um",
         )
         if f"{self.name}_AutoMeshOp" in self.mesh_operations:
             return True
