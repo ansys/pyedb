@@ -2826,6 +2826,49 @@ class TestCfgBuilderGetDataFromDb(BaseTestClass):
         assert edb_app.stackup.layers["1_Top"].side_groisse_roughness == 3e-7
         edb_app.close(terminate_rpc_session=False)
 
+    @pytest.mark.skipif(not config.use_grpc, reason="Not tested in dotnet")
+    def test_cfg_stackup_roughness_and_etching_on_new_stackup(self):
+        edb_app = self.edb_examples.create_empty_edb()
+        cfg = {
+            "stackup": {
+                "layers": [
+                    {
+                        "name": "TOP",
+                        "type": "signal",
+                        "material": "copper",
+                        "fill_material": "FR4_epoxy",
+                        "thickness": "35um",
+                        "roughness": {
+                            "enabled": True,
+                            "top": {"model": "groisse", "roughness": "0.5um"},
+                            "bottom": {"model": "huray", "nodule_radius": "0.1um", "surface_ratio": "1"},
+                        },
+                        "etching": {"enabled": True, "factor": 0.4},
+                    },
+                    {"name": "D1", "type": "dielectric", "material": "FR4_epoxy", "thickness": "100um"},
+                    {
+                        "name": "BOT",
+                        "type": "signal",
+                        "material": "copper",
+                        "fill_material": "FR4_epoxy",
+                        "thickness": "35um",
+                        "etching": {"enabled": False, "factor": 0.5},
+                    },
+                ]
+            }
+        }
+        assert edb_app.configuration.load(cfg, apply_file=True)
+        top = edb_app.stackup.layers["TOP"]
+        assert top.roughness_enabled
+        assert top.top_groisse_roughness == 5e-7
+        assert top.bottom_hallhuray_nodule_radius == 1e-7
+        assert top.bottom_hallhuray_surface_ratio == 1.0
+        assert top.etch_factor_enabled
+        assert float(top.etch_factor) == 0.4
+        assert not edb_app.stackup.layers["BOT"].roughness_enabled
+        assert not edb_app.stackup.layers["BOT"].etch_factor_enabled
+        edb_app.close(terminate_rpc_session=False)
+
     # load() from file paths (JSON and TOML)
     def test_load_from_json_file(self, tmp_path):
         edb_app = self.edb_examples.get_si_verse()

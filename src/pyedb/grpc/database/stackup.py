@@ -832,6 +832,10 @@ class Stackup:
             Additional keyword arguments. Possible keys are:
             - ``thickness`` : float, layer thickness.
             - ``material`` : str, layer material.
+            - ``fill_material`` : str, layer fill material.
+            - ``roughness`` : dict, roughness settings (``enabled``, ``top``, ``bottom``, ``side``).
+            - ``etching`` : dict, etching settings (``enabled``, ``factor``).
+            - Any other settable :class:`StackupLayer` attribute, such as ``color``.
 
         Returns
         -------
@@ -846,24 +850,32 @@ class Stackup:
         ...     "NewTopLayer", layer_type="signal", thickness="0.1mm", material="copper"
         ... )
         """
-        thickness = 0.0
-        if "thickness" in kwargs:
-            thickness = self._pedb._value_setter(kwargs["thickness"])
-        elevation = 0.0
-        if "type" in kwargs:
-            layer_type = kwargs["type"]
-        material = kwargs.get("material", "copper")
+        layer = self._build_stackup_layer(name, layer_type, **kwargs)
+        return self.core.add_layer_top(layer.core)
+
+    def _build_stackup_layer(self, name: str, layer_type: str = "signal", **kwargs) -> StackupLayer:
+        """Create a detached stackup layer and apply all provided attributes.
+
+        Attributes not consumed at creation time (``roughness``, ``etching``, ``color``...) are applied through
+        :meth:`StackupLayer.update` before the layer is inserted, so they are kept by the layer collection.
+        """
+        layer_type = kwargs.pop("type", layer_type)
+        thickness = self._pedb._value_setter(kwargs.pop("thickness", 0.0))
+        material = kwargs.pop("material", "copper")
+        fill_material = kwargs.pop("fill_material", None)
         layer = StackupLayer.create(
             layout=self._pedb.layout,
             name=name,
             layer_type=layer_type,
             thickness=thickness,
             material=material,
-            elevation=elevation,
+            elevation=0.0,
         )
-        if "fill_material" in kwargs:
-            layer.core.set_fill_material(kwargs["fill_material"])
-        return self.core.add_layer_top(layer.core)
+        if fill_material:
+            layer.core.set_fill_material(fill_material)
+        if kwargs:
+            layer.update(**kwargs)
+        return layer
 
     def add_layer_bottom(self, name: str, layer_type: str = "signal", **kwargs) -> Union["Layer", None]:
         """Add a layer at the bottom of the stackup.
@@ -878,6 +890,10 @@ class Stackup:
             Additional keyword arguments. Possible keys are:
             - ``thickness`` : float, layer thickness.
             - ``material`` : str, layer material.
+            - ``fill_material`` : str, layer fill material.
+            - ``roughness`` : dict, roughness settings (``enabled``, ``top``, ``bottom``, ``side``).
+            - ``etching`` : dict, etching settings (``enabled``, ``factor``).
+            - Any other settable :class:`StackupLayer` attribute, such as ``color``.
 
         Returns
         -------
@@ -892,28 +908,7 @@ class Stackup:
         ...     "NewBottomLayer", layer_type="signal", thickness="0.1mm", material="copper"
         ... )
         """
-        thickness = 0.0
-        if "thickness" in kwargs:
-            thickness = self._pedb._value_setter(kwargs["thickness"])
-        elevation = 0.0
-        if "type" in kwargs:
-            _layer_type = kwargs["type"]
-        else:
-            _layer_type = layer_type
-        if "material" in kwargs:
-            _material = kwargs["material"]
-        else:
-            _material = "copper"
-        layer = StackupLayer.create(
-            layout=self._pedb.layout,
-            name=name,
-            layer_type=_layer_type,
-            thickness=thickness,
-            material=_material,
-            elevation=elevation,
-        )
-        if "fill_material" in kwargs:
-            layer.core.set_fill_material(kwargs["fill_material"])
+        layer = self._build_stackup_layer(name, layer_type, **kwargs)
         return self.core.add_layer_bottom(layer.core)
 
     def add_layer_below(
@@ -933,6 +928,10 @@ class Stackup:
             Additional keyword arguments. Possible keys are:
             - ``thickness`` : float, layer thickness.
             - ``material`` : str, layer material.
+            - ``fill_material`` : str, layer fill material.
+            - ``roughness`` : dict, roughness settings (``enabled``, ``top``, ``bottom``, ``side``).
+            - ``etching`` : dict, etching settings (``enabled``, ``factor``).
+            - Any other settable :class:`StackupLayer` attribute, such as ``color``.
 
         Returns
         -------
@@ -945,26 +944,7 @@ class Stackup:
         >>> edb = Edb()
         >>> new_layer = edb.stackup.add_layer_below("NewLayer", "TopLayer", layer_type="dielectric", thickness="0.05mm")
         """
-        thickness = 0.0
-        if "thickness" in kwargs:
-            thickness = self._pedb._value_setter(kwargs["thickness"])
-        elevation = 0.0
-        if "type" in kwargs:
-            layer_type = kwargs["type"]
-        if "material" in kwargs:
-            material = kwargs["material"]
-        else:
-            material = "copper"
-        layer = StackupLayer.create(
-            layout=self._pedb.layout,
-            name=name,
-            layer_type=layer_type,
-            thickness=thickness,
-            material=material,
-            elevation=elevation,
-        )
-        if "fill_material" in kwargs:
-            layer.core.set_fill_material(kwargs["fill_material"])
+        layer = self._build_stackup_layer(name, layer_type, **kwargs)
         return self.core.add_layer_below(layer.core, base_layer_name)
 
     def add_layer_above(
@@ -984,6 +964,10 @@ class Stackup:
             Additional keyword arguments. Possible keys are:
             - ``thickness`` : float, layer thickness.
             - ``material`` : str, layer material.
+            - ``fill_material`` : str, layer fill material.
+            - ``roughness`` : dict, roughness settings (``enabled``, ``top``, ``bottom``, ``side``).
+            - ``etching`` : dict, etching settings (``enabled``, ``factor``).
+            - Any other settable :class:`StackupLayer` attribute, such as ``color``.
 
         Returns
         -------
@@ -996,18 +980,7 @@ class Stackup:
         >>> edb = Edb()
         >>> new_layer = edb.stackup.add_layer_above("NewLayer", "BottomLayer", layer_type="signal", thickness="0.05mm")
         """
-        thickness = 0.0
-        if "thickness" in kwargs:
-            thickness = self._pedb._value_setter(kwargs["thickness"])
-        elevation = 0.0
-        layer = StackupLayer.create(
-            layout=self._pedb.layout,
-            name=name,
-            layer_type=layer_type,
-            thickness=thickness,
-            material="copper",
-            elevation=elevation,
-        )
+        layer = self._build_stackup_layer(name, layer_type, **kwargs)
         return self.core.add_layer_above(layer.core, base_layer_name)
 
     @property
