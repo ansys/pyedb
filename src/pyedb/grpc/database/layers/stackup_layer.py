@@ -125,6 +125,10 @@ class StackupLayer:
         for k, v in kwargs.items():
             if k in dir(self):
                 self.__setattr__(k, v)
+            elif k in ("roughness", "etching") and self.type != "signal":
+                # EDB only supports roughness and etching on signal layers.
+                if v and v.get("enabled"):
+                    self._pedb.logger.warning(f"{k} is only supported on signal layers. Ignored on layer {self.name}.")
             elif k == "roughness":
                 self.roughness_enabled = v["enabled"]
                 if "top" in v:
@@ -186,8 +190,9 @@ class StackupLayer:
                                 )
 
             elif k == "etching":
-                self.etch_factor_enabled = v["enabled"]
+                # The etch_factor setter enables etching, so the enabled flag must be applied afterwards.
                 self.etch_factor = float(v["factor"])
+                self.etch_factor_enabled = v["enabled"]
             else:
                 self._pedb.logger.error(f"{k} is not a valid layer attribute")
 
