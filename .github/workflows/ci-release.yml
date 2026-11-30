@@ -12,7 +12,7 @@ env:
   PACKAGE_NAME: 'pyedb'
   PYAEDT_TEST_VERSION: '3.13'
   PYEDB_CI_NO_DISPLAY: '1'
-  TESTS_VERSION: '3.10'
+  TESTS_VERSION: '3.13'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14', '3.15']
     steps:
       - name: Build wheelhouse and perform smoke test
         id: build-wheelhouse
