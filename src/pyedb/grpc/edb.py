@@ -145,7 +145,7 @@ from pyedb.grpc.database.terminal.padstack_instance_terminal import (
 )
 from pyedb.grpc.database.terminal.terminal import Terminal
 from pyedb.grpc.database.utility.value import Value
-from pyedb.grpc.edb_init import EdbInit
+from pyedb.grpc.edb_init import EdbDatabaseSession
 from pyedb.misc.decorators import deprecate_argument_name
 from pyedb.workflows.utilities.cutout import Cutout
 
@@ -155,7 +155,7 @@ if TYPE_CHECKING:
     from pyedb.grpc.database.nets import NetClasses, Nets
 
 
-class Edb(EdbInit):
+class Edb:
     """Main class for interacting with Ansys Electronics Desktop Database (EDB).
 
     Provides comprehensive control over EDB projects including:
@@ -255,8 +255,10 @@ class Edb(EdbInit):
         if isinstance(edbpath, PathLib):
             edbpath = str(edbpath)
         edbversion = get_string_version(version)
+        self.logger = settings.logger
         self._clean_variables()
-        EdbInit.__init__(self, version=version)
+        self._db_session = EdbDatabaseSession(version=version)
+        self._db_session.version = edbversion
         self.standalone = True
         self.oproject = oproject
         self._main = sys.modules["__main__"]
@@ -341,7 +343,7 @@ class Edb(EdbInit):
             ):
                 raise AttributeError("Translation was unsuccessful")
             if settings.enable_local_log_file and self.log_name:
-                self.logger.add_file_logger(self.log_name, "Edb")
+                self.logger.add_file_logger(self.log_name)
             self.logger.info("EDB %s was created correctly from %s file.", self.edbpath, edbpath)
 
         elif edbpath[-3:] in settings.SUPPORTED_EDB_IMPORT_FORMATS:
@@ -750,9 +752,9 @@ class Edb(EdbInit):
         self.standalone = self.standalone
         n_try = 10
         while not self.db and n_try:
+            n_try -= 1
             try:
-                self._open(self.edbpath, self.isreadonly, restart_rpc_server=restart_rpc_server)
-                n_try -= 1
+                self._db_session.open(self.edbpath, self.isreadonly, restart_rpc_server=restart_rpc_server)
             except Exception as e:
                 self.logger.error(e.args[0])
         if not self.db:
@@ -800,10 +802,9 @@ class Edb(EdbInit):
         --------
         Connect to a server that another application already started on port 50051:
 
-        >>> edb = Edb.__new__(Edb)
-        >>> edb._open_on_existing_server("my_design.aedb", False, port=50051)
+        >>> edb = Edb("my_design.aedb", port=50051)
         """
-        super()._open_on_existing_server(db_path, read_only, port=port, ip_address=ip_address)
+        self._db_session.open_on_existing_server(db_path, read_only, port=port, ip_address=ip_address)
         if not self.db:
             raise ValueError("Failed to open EDB on existing server.")
         if self.db.is_null:
@@ -840,9 +841,9 @@ class Edb(EdbInit):
         self.standalone = self.standalone
         n_try = 10
         while not self.db and n_try:
+            n_try -= 1
             try:
-                self._create(self.edbpath, restart_rpc_server=restart_rpc_server)
-                n_try -= 1
+                self._db_session.create(self.edbpath, restart_rpc_server=restart_rpc_server)
             except Exception as e:
                 self.logger.error(e.args[0])
         if not self.db:
@@ -1173,6 +1174,200 @@ class Edb(EdbInit):
             Current database instance.
         """
         return self.db
+
+    # ------------------------------------------------------------------
+    # Database session delegation (see EdbDatabaseSession)
+    # ------------------------------------------------------------------
+
+    @property
+    def _db(self):
+        return self._db_session._db
+
+    @_db.setter
+    def _db(self, value):
+        self._db_session._db = value
+
+    @property
+    def db(self):
+        """Active database object."""
+        return self._db_session.db
+
+    @property
+    def base_path(self) -> str:
+        """Ansys installation path used by the gRPC session."""
+        return self._db_session.base_path
+
+    @staticmethod
+    def _signal_handler(signum=None, frame=None):
+        EdbDatabaseSession._signal_handler(signum, frame)
+
+    def _clean_variables(self):
+        """Initialize internal variables and perform garbage collection."""
+        self.grpc = True
+        self._materials = None
+        self._components = None
+        self._core_primitives = None
+        self._stackup = None
+        self._padstack = None
+        self._siwave = None
+        self._hfss = None
+        self._nets = None
+        self._layout_instance = None
+        self._variables = None
+        self._active_cell = None
+        self._layout = None
+        self._configuration = None
+
+    def close(self, terminate_rpc_session=None) -> bool:
+        """Close the database.
+
+        Parameters
+        ----------
+        terminate_rpc_session : bool, optional
+            When ``True``, forcibly terminate the RPC server regardless of how
+            many other databases are still open.
+            When ``False``, the RPC server is kept running after the database is
+            closed so that subsequent ``Edb`` instances can reuse it without a
+            server restart.
+            When not specified (the default), the server is automatically shut
+            down once the last open database is closed.
+
+        Returns
+        -------
+        bool
+            ``True`` when successful.
+
+        Notes
+        -----
+        Unsaved changes will be lost.  Forcibly terminating the server while
+        other databases are still open will break those connections immediately.
+        """
+        self._db_session.close(terminate_rpc_session=terminate_rpc_session)
+        self._clean_variables()
+        return True
+
+    def save(self) -> bool:
+        """Save any changes into a file."""
+        return self._db_session.save()
+
+    def save_as(self, path: str | PathLib, version: str = "") -> bool:
+        """Save this database to a new location and older EDB version.
+
+        The ``edbpath`` attribute and the local log file are updated to the new location.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            New database file location.
+        version : str, optional
+            EDB version to save to. Empty string means current version.
+
+        Returns
+        -------
+        bool
+            ``True`` when the new location exists after saving.
+        """
+        path = str(path) if isinstance(path, PathLib) else path
+        origin_name = None
+        if getattr(self, "log_name", None):
+            origin_name = f"pyedb_{PathLib(getattr(self, 'edbpath', '')).stem}"
+        result = self._db_session.save_as(path, version)
+        self.edbpath = self._db_session.directory
+        if hasattr(self, "log_name"):
+            target_path = PathLib(path)
+            new_log_name = str(target_path.with_name(f"pyedb_{target_path.stem}.log"))
+            if settings.enable_local_log_file:
+                self.logger.add_file_logger(new_log_name)
+                if origin_name:
+                    self.logger.remove_file_logger(origin_name)
+            self.log_name = new_log_name
+        return result
+
+    def delete(self, db_path):
+        """Delete a database at the specified file location.
+
+        Parameters
+        ----------
+        db_path : str
+            Path to top-level database folder.
+        """
+        return self._db_session.delete(db_path)
+
+    @property
+    def directory(self):
+        """Directory of the database."""
+        return self._db_session.directory
+
+    @property
+    def top_circuit_cells(self):
+        """Top circuit cells of the database."""
+        return self._db_session.top_circuit_cells
+
+    @property
+    def circuit_cells(self):
+        """All circuit cells of the database."""
+        return self._db_session.circuit_cells
+
+    @property
+    def footprint_cells(self):
+        """All footprint cells of the database."""
+        return self._db_session.footprint_cells
+
+    @property
+    def edb_uid(self):
+        """Unique EDB ID of the database."""
+        return self._db_session.edb_uid
+
+    @property
+    def is_read_only(self):
+        """Whether the database is open in read-only mode."""
+        return self._db_session.is_read_only
+
+    def find_by_id(self, db_id):
+        """Find a database by ID. See :meth:`EdbDatabaseSession.find_by_id`."""
+        return self._db_session.find_by_id(db_id)
+
+    def get_product_property(self, prod_id, attr_it):
+        """Get a product-specific property value. See :meth:`EdbDatabaseSession.get_product_property`."""
+        return self._db_session.get_product_property(prod_id, attr_it)
+
+    def set_product_property(self, prod_id, attr_it, prop_value):
+        """Set a product-specific property value. See :meth:`EdbDatabaseSession.set_product_property`."""
+        self._db_session.set_product_property(prod_id, attr_it, prop_value)
+
+    def get_product_property_ids(self, prod_id):
+        """Get the attribute IDs of a product property. See :meth:`EdbDatabaseSession.get_product_property_ids`."""
+        return self._db_session.get_product_property_ids(prod_id)
+
+    def import_material_from_control_file(self, control_file, schema_dir=None, append=True):
+        """Import materials from a control file. See :meth:`EdbDatabaseSession.import_material_from_control_file`."""
+        self._db_session.import_material_from_control_file(control_file, schema_dir, append)
+
+    def scale(self, scale_factor):
+        """Uniformly scale all geometry by a positive factor. See :meth:`EdbDatabaseSession.scale`."""
+        return self._db_session.scale(scale_factor)
+
+    @property
+    def source(self):
+        """Source name of the database."""
+        return self._db_session.source
+
+    @source.setter
+    def source(self, source):
+        self._db_session.source = source
+
+    @property
+    def source_version(self):
+        """Source version of the database."""
+        return self._db_session.source_version
+
+    @source_version.setter
+    def source_version(self, source_version):
+        self._db_session.source_version = source_version
+
+    def copy_cells(self, cells_to_copy):
+        """Copy cells into this database. See :meth:`EdbDatabaseSession.copy_cells`."""
+        return self._db_session.copy_cells(cells_to_copy)
 
     @property
     def active_cell(self):

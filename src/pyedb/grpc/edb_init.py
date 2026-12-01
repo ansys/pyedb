@@ -38,9 +38,19 @@ from pyedb.generic.general_methods import env_path, env_value
 from pyedb.generic.settings import settings
 from pyedb.grpc.rpc_session import RpcSession
 
+_atexit_handler_registered = False
+_signal_handlers_registered = False
 
-class EdbInit(object):
-    """Edb Dot Net Class."""
+
+class EdbDatabaseSession(object):
+    """Manage the gRPC database lifecycle for an :class:`Edb <pyedb.grpc.edb.Edb>` instance.
+
+    This helper owns the AEDT environment setup, the underlying
+    :class:`ansys.edb.core.database.Database` handle, and the interaction with
+    :class:`RpcSession <pyedb.grpc.rpc_session.RpcSession>` (server start, attach,
+    reference counting, and shutdown). ``Edb`` holds an instance of this class
+    and delegates database-level operations to it.
+    """
 
     def __init__(self, version, is_linux=False):
         """
@@ -77,12 +87,20 @@ class EdbInit(object):
         os.environ["ANSYS_OADIR"] = oa_directory
         if self.base_path not in os.environ["PATH"].split(os.pathsep):
             os.environ["PATH"] = os.pathsep.join([os.environ["PATH"], self.base_path])
-        # register server kill
-        atexit.register(self._signal_handler)
-        # register signal handlers
+        self._register_cleanup_handlers()
+
+    def _register_cleanup_handlers(self):
+        """Register the RPC server cleanup handlers once per process."""
+        global _atexit_handler_registered, _signal_handlers_registered
+        if not _atexit_handler_registered:
+            atexit.register(EdbDatabaseSession._signal_handler)
+            _atexit_handler_registered = True
+        if _signal_handlers_registered:
+            return
         if threading.current_thread() is threading.main_thread():
-            signal.signal(signal.SIGTERM, self._signal_handler)
-            signal.signal(signal.SIGINT, self._signal_handler)
+            signal.signal(signal.SIGTERM, EdbDatabaseSession._signal_handler)
+            signal.signal(signal.SIGINT, EdbDatabaseSession._signal_handler)
+            _signal_handlers_registered = True
         else:
             self.logger.warning("signal disabled because part of multithread application")
 
@@ -95,7 +113,7 @@ class EdbInit(object):
         """Active database object."""
         return self._db
 
-    def _create(self, db_path, port=0, restart_rpc_server=False):
+    def create(self, db_path, port=0, restart_rpc_server=False):
         """Create a Database at the specified file location.
 
         Parameters
@@ -126,7 +144,7 @@ class EdbInit(object):
             RpcSession.acquire()
         return self._db
 
-    def _open(self, db_path, read_only, port=0, restart_rpc_server=False):
+    def open(self, db_path, read_only, port=0, restart_rpc_server=False):
         """Open an existing Database at the specified file location.
 
         Parameters
@@ -219,7 +237,7 @@ class EdbInit(object):
                     self.logger.error(f"gRPC call {func.__name__} failed after {max_attempts} attempts: {e}")
         return None
 
-    def _open_on_existing_server(self, db_path, read_only, port, ip_address="localhost"):
+    def open_on_existing_server(self, db_path, read_only, port, ip_address="localhost"):
         """Open a database against an already-running RPC server (no server launch).
 
         Parameters
@@ -317,25 +335,7 @@ class EdbInit(object):
             # Default: release and shut down if this was the last DB
             if RpcSession.release():
                 RpcSession.close()
-        self._clean_variables()
         return True
-
-    def _clean_variables(self):
-        """Initialize internal variables and perform garbage collection."""
-        self.grpc = True
-        self._materials = None
-        self._components = None
-        self._core_primitives = None
-        self._stackup = None
-        self._padstack = None
-        self._siwave = None
-        self._hfss = None
-        self._nets = None
-        self._layout_instance = None
-        self._variables = None
-        self._active_cell = None
-        self._layout = None
-        self._configuration = None
 
     @property
     def top_circuit_cells(self):
@@ -413,29 +413,16 @@ class EdbInit(object):
             New Database file location.
         version : str
             EDB version to save to. Empty string means current version.
+
+        Returns
+        -------
+        bool
+            ``True`` when the new location exists after saving.
         """
         path = str(path) if isinstance(path, Path) else path
-        origin_log_name = getattr(self, "log_name", None)
-        origin_name = None
-        if origin_log_name:
-            origin_name = f"pyedb_{Path(getattr(self, 'edbpath', '')).stem}"
         self._db.save_as(path, version)
         self._wait_for_file_release(file_to_release=path)
-        # Update edbpath to point to the new location
-        new_directory = self._db.directory
-        self.edbpath = new_directory
-        # Update log file to the new location
-        if hasattr(self, "log_name"):
-            target_path = Path(path)
-            new_log_name = str(target_path.with_name(f"pyedb_{target_path.stem}.log"))
-            if settings.enable_local_log_file:
-                self.logger.add_file_logger(new_log_name, "Edb")
-                if origin_name:
-                    self.logger.remove_file_logger(origin_name)
-            self.log_name = new_log_name
-        if Path(path).exists():
-            return True
-        return False
+        return Path(path).exists()
 
     @property
     def directory(self):
@@ -570,3 +557,7 @@ class EdbInit(object):
         if not isinstance(cells_to_copy, list):
             cells_to_copy = [cells_to_copy]
         return self._db.copy_cells(cells_to_copy)
+
+
+# Backward-compatible alias.
+EdbInit = EdbDatabaseSession

@@ -78,6 +78,8 @@ def set_padstack_instance(inst, inst_obj):
         inst_obj.backdrill_parameters = inst.backdrill_parameters.model_dump(exclude_none=True)
     if inst.solder_ball_layer:
         inst_obj.solderball_layer = inst_obj._pedb.stackup[inst.solder_ball_layer].core
+    if inst.side_number:
+        inst_obj.side_number = inst.side_number
 
     hole_override_enabled, hole_override_diam = inst_obj.get_hole_overrides()
     hole_override_enabled = inst.hole_override_enabled if inst.hole_override_enabled else hole_override_enabled
@@ -876,6 +878,8 @@ class Configuration:
         layers_ = list()
         layers_.extend(self.cfg_data.stackup.layers)
         for l_attrs in layers_:
+            if (l_attrs.type or "").lower() == "outline":
+                continue
             attrs = l_attrs.model_dump(exclude_none=True, by_alias=False)
             self._pedb.stackup.add_layer_bottom(**attrs)
 
@@ -998,7 +1002,7 @@ class Configuration:
                 solderball_layer = obj.solderball_layer
             except Exception:
                 solderball_layer = None
-            padstacks.add_padstack_instance(
+            inst = padstacks.add_padstack_instance(
                 name=obj.aedt_name,
                 is_pin=obj.is_pin,
                 definition=obj.padstack_definition,
@@ -1011,6 +1015,7 @@ class Configuration:
                 solder_ball_layer=solderball_layer,
                 layer_range=[obj.start_layer, obj.stop_layer],
             )
+            inst.side_number = obj.side_number
 
     @execution_timer("Applying padstack definitions and instances")
     def apply_padstacks(self):
@@ -1261,9 +1266,9 @@ class Configuration:
                     terminal_to_ground=i.terminal_to_ground,
                     net=i.net_name,
                 )
-            elif i.terminal_type == "EdgeTerminal":
+            elif i.terminal_type == TerminalTypeMapper.get("EdgeTerminal", as_grpc=settings.is_grpc):
                 pass
-            elif i.terminal_type == "BundleTerminal":
+            elif i.terminal_type == TerminalTypeMapper.get("BundleTerminal", as_grpc=settings.is_grpc):
                 pass
             else:  # pragma: no cover
                 raise RuntimeError(f"Terminal type {i.terminal_type} not supported.")

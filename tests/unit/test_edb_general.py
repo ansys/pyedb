@@ -26,32 +26,39 @@ from types import SimpleNamespace
 import pytest
 
 from pyedb.generic.settings import settings
-from pyedb.grpc.edb_init import EdbInit
+from pyedb.grpc.edb_init import EdbDatabaseSession
 from tests.conftest import config
 
 
-def _make_edb_init(edbpath, new_directory):
-    """Build a minimal EdbInit instance with a mocked _db."""
-    edb = EdbInit.__new__(EdbInit)
-    edb.version = config["desktopVersion"]
-    edb.logger = settings.logger
-    edb.edbpath = edbpath
-    edb.log_name = None
+def _make_edb(edbpath, new_directory):
+    """Build a minimal gRPC Edb instance backed by a session with a mocked _db."""
+    from pyedb.grpc.edb import Edb
+
+    session = EdbDatabaseSession.__new__(EdbDatabaseSession)
+    session.version = config.version
+    session.logger = settings.logger
+    session._wait_for_file_release = lambda file_to_release=None, **kw: True
 
     saved_paths = []
 
     def fake_save_as(path, version):
         saved_paths.append((path, version))
 
-    edb._db = SimpleNamespace(
+    session._db = SimpleNamespace(
         save_as=fake_save_as,
         directory=new_directory,
     )
+
+    edb = Edb.__new__(Edb)
+    edb._db_session = session
+    edb.logger = settings.logger
+    edb.edbpath = edbpath
+    edb.log_name = None
     edb._saved_paths = saved_paths
     return edb
 
 
-@pytest.mark.skipif(not config["use_grpc"], reason="Applies only for grpc.")
+@pytest.mark.skipif(not config.use_grpc, reason="Applies only for grpc.")
 def test_save_as_updates_edbpath(tmp_path):
     """save_as() must update self.edbpath to the new location."""
     original = str(tmp_path / "original.aedb")
@@ -59,10 +66,7 @@ def test_save_as_updates_edbpath(tmp_path):
     copy_dir.mkdir()
     copy_path = str(copy_dir)
 
-    edb = _make_edb_init(original, copy_path)
-
-    # Patch _wait_for_file_release so it does not block
-    edb._wait_for_file_release = lambda file_to_release=None, **kw: True
+    edb = _make_edb(original, copy_path)
 
     result = edb.save_as(copy_path)
 
@@ -72,7 +76,7 @@ def test_save_as_updates_edbpath(tmp_path):
     )
 
 
-@pytest.mark.skipif(not config["use_grpc"], reason="Applies only for grpc.")
+@pytest.mark.skipif(not config.use_grpc, reason="Applies only for grpc.")
 def test_save_as_updates_edbpath_with_pathlib(tmp_path):
     """save_as() must accept a pathlib.Path and still update self.edbpath."""
     from pathlib import Path
@@ -81,8 +85,7 @@ def test_save_as_updates_edbpath_with_pathlib(tmp_path):
     copy_dir = tmp_path / "copy_pathlib.aedb"
     copy_dir.mkdir()
 
-    edb = _make_edb_init(original, str(copy_dir))
-    edb._wait_for_file_release = lambda file_to_release=None, **kw: True
+    edb = _make_edb(original, str(copy_dir))
 
     result = edb.save_as(copy_dir)
 
@@ -90,7 +93,7 @@ def test_save_as_updates_edbpath_with_pathlib(tmp_path):
     assert edb.edbpath == str(copy_dir)
 
 
-@pytest.mark.skipif(not config["use_grpc"], reason="Applies only for grpc.")
+@pytest.mark.skipif(not config.use_grpc, reason="Applies only for grpc.")
 def test_save_as_passes_correct_path_to_db(tmp_path):
     """save_as() must forward the resolved path and version to _db.save_as."""
     original = str(tmp_path / "original.aedb")
@@ -98,15 +101,14 @@ def test_save_as_passes_correct_path_to_db(tmp_path):
     copy_dir.mkdir()
     copy_path = str(copy_dir)
 
-    edb = _make_edb_init(original, copy_path)
-    edb._wait_for_file_release = lambda file_to_release=None, **kw: True
+    edb = _make_edb(original, copy_path)
 
-    edb.save_as(copy_path, version=config["desktopVersion"])
+    edb.save_as(copy_path, version=config.version)
 
-    assert edb._saved_paths == [(copy_path, config["desktopVersion"])]
+    assert edb._saved_paths == [(copy_path, config.version)]
 
 
-@pytest.mark.skipif(not config["use_grpc"], reason="Applies only for grpc.")
+@pytest.mark.skipif(not config.use_grpc, reason="Applies only for grpc.")
 def test_save_as_updates_log_name(tmp_path):
     """save_as() must update self.log_name to match the new path."""
     original = str(tmp_path / "original.aedb")
@@ -114,9 +116,8 @@ def test_save_as_updates_log_name(tmp_path):
     copy_dir.mkdir()
     copy_path = str(copy_dir)
 
-    edb = _make_edb_init(original, copy_path)
+    edb = _make_edb(original, copy_path)
     edb.log_name = os.path.join(str(tmp_path), "pyedb_original.log")
-    edb._wait_for_file_release = lambda file_to_release=None, **kw: True
 
     edb.save_as(copy_path)
 
@@ -124,7 +125,7 @@ def test_save_as_updates_log_name(tmp_path):
     assert edb.log_name == expected_log, f"log_name was not updated: expected {expected_log!r}, got {edb.log_name!r}"
 
 
-@pytest.mark.skipif(not config["use_grpc"], reason="Applies only for grpc.")
+@pytest.mark.skipif(not config.use_grpc, reason="Applies only for grpc.")
 def test_save_as_updates_local_file_loggers(tmp_path, monkeypatch):
     """save_as() must rotate local file logger names to match the new AEDB path."""
     original = str(tmp_path / "original.aedb")
@@ -132,14 +133,13 @@ def test_save_as_updates_local_file_loggers(tmp_path, monkeypatch):
     copy_dir.mkdir()
     copy_path = str(copy_dir)
 
-    edb = _make_edb_init(original, copy_path)
+    edb = _make_edb(original, copy_path)
     edb.log_name = os.path.join(str(tmp_path), "pyedb_original.log")
-    edb._wait_for_file_release = lambda file_to_release=None, **kw: True
 
     added = []
     removed = []
     edb.logger = SimpleNamespace(
-        add_file_logger=lambda log_name, logger_name: added.append((log_name, logger_name)),
+        add_file_logger=lambda log_name: added.append(log_name),
         remove_file_logger=lambda logger_name: removed.append(logger_name),
     )
     monkeypatch.setattr(settings, "enable_local_log_file", True)
@@ -148,5 +148,36 @@ def test_save_as_updates_local_file_loggers(tmp_path, monkeypatch):
 
     expected_log = os.path.join(str(tmp_path), "pyedb_renamed.log")
     assert edb.log_name == expected_log
-    assert added == [(expected_log, "Edb")]
+    assert added == [expected_log]
     assert removed == ["pyedb_original"]
+
+
+@pytest.mark.skipif(not config.use_grpc, reason="Applies only for grpc.")
+def test_edb_delegates_database_session():
+    """Edb composes EdbDatabaseSession instead of inheriting from it."""
+    from pyedb.grpc.edb import Edb
+
+    assert not issubclass(Edb, EdbDatabaseSession)
+
+    close_calls = []
+    copied = []
+    session = SimpleNamespace(
+        _db=None,
+        circuit_cells=["cell"],
+        copy_cells=lambda cells: copied.append(cells) or cells,
+        close=lambda terminate_rpc_session=None: close_calls.append(terminate_rpc_session) or True,
+    )
+    edb = Edb.__new__(Edb)
+    edb._db_session = session
+
+    fake_db = object()
+    edb._db = fake_db
+    assert session._db is fake_db
+    assert edb.circuit_cells == ["cell"]
+    assert edb.copy_cells(["c1"]) == ["c1"]
+    assert copied == [["c1"]]
+
+    edb._components = "cached"
+    assert edb.close(terminate_rpc_session=False) is True
+    assert close_calls == [False]
+    assert edb._components is None

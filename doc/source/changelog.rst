@@ -9,6 +9,353 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`0.88.0 <https://github.com/ansys/pyedb/releases/tag/v0.88.0>`_ - November 23, 2026
+===================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Material equation and xml file with equation based support added
+          - `#2666 <https://github.com/ansys/pyedb/pull/2666>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Use_grpc
+          - `#2647 <https://github.com/ansys/pyedb/pull/2647>`_
+
+        * - Cfg stackup apply edit other parameters
+          - `#2667 <https://github.com/ansys/pyedb/pull/2667>`_
+
+        * - Aedt_name
+          - `#2669 <https://github.com/ansys/pyedb/pull/2669>`_
+
+        * - Improve plot method
+          - `#2670 <https://github.com/ansys/pyedb/pull/2670>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump actions/setup-python from 7.0.0 to 7.1.0
+          - `#2632 <https://github.com/ansys/pyedb/pull/2632>`_
+
+        * - Bump the ansys-actions group across 1 directory with 12 updates
+          - `#2649 <https://github.com/ansys/pyedb/pull/2649>`_
+
+        * - Bump prek from 0.5.7 to 0.5.9
+          - `#2650 <https://github.com/ansys/pyedb/pull/2650>`_
+
+        * - Bump pyvista/setup-headless-display-action from 5.1.0 to 5.2.0
+          - `#2651 <https://github.com/ansys/pyedb/pull/2651>`_
+
+        * - Bump astral-sh/setup-uv from 10.3.1 to 10.3.3
+          - `#2652 <https://github.com/ansys/pyedb/pull/2652>`_
+
+        * - Bump pytest from 9.1.1 to 9.2.0
+          - `#2653 <https://github.com/ansys/pyedb/pull/2653>`_
+
+        * - Bump pydantic from 2.14.1 to 2.14.2
+          - `#2654 <https://github.com/ansys/pyedb/pull/2654>`_
+
+        * - Bump jupyterlab from 4.6.4 to 4.6.5
+          - `#2655 <https://github.com/ansys/pyedb/pull/2655>`_
+
+        * - Bump ruff from 0.17.2 to 0.17.3
+          - `#2656 <https://github.com/ansys/pyedb/pull/2656>`_
+
+        * - Bump ty from 0.0.91 to 0.0.95
+          - `#2657 <https://github.com/ansys/pyedb/pull/2657>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.87.0
+          - `#2641 <https://github.com/ansys/pyedb/pull/2641>`_
+
+        * - Bump release 0.88.dev0
+          - `#2645 <https://github.com/ansys/pyedb/pull/2645>`_
+
+        * - Pre-commit automatic update
+          - `#2658 <https://github.com/ansys/pyedb/pull/2658>`_, `#2664 <https://github.com/ansys/pyedb/pull/2664>`_
+
+        * - Improve logic in open and create methods of Edb (grpc) class
+          - `#2668 <https://github.com/ansys/pyedb/pull/2668>`_
+
+        * - Update python version when testing pyaedt
+          - `#2677 <https://github.com/ansys/pyedb/pull/2677>`_
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Dependency decorator
+          - `#2648 <https://github.com/ansys/pyedb/pull/2648>`_
+
+        * - Replace xmltodict with stdlib XML helpers
+          - `#2659 <https://github.com/ansys/pyedb/pull/2659>`_
+
+
+`0.87.0 <https://github.com/ansys/pyedb/releases/tag/v0.87.0>`_ - November 03, 2026
+===================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Installed_versions
+          - `#2640 <https://github.com/ansys/pyedb/pull/2640>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump pypa/gh-action-pypi-publish from 1.14.2 to 1.14.3
+          - `#2633 <https://github.com/ansys/pyedb/pull/2633>`_
+
+        * - Bump astral-sh/setup-uv from 10.3.0 to 10.3.1
+          - `#2634 <https://github.com/ansys/pyedb/pull/2634>`_
+
+        * - Bump ty from 0.0.90 to 0.0.91
+          - `#2635 <https://github.com/ansys/pyedb/pull/2635>`_
+
+        * - Bump ruff from 0.17.1 to 0.17.2
+          - `#2636 <https://github.com/ansys/pyedb/pull/2636>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.86.0
+          - `#2630 <https://github.com/ansys/pyedb/pull/2630>`_
+
+        * - Bump release 0.87.dev0
+          - `#2631 <https://github.com/ansys/pyedb/pull/2631>`_
+
+        * - Pre-commit automatic update
+          - `#2639 <https://github.com/ansys/pyedb/pull/2639>`_
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Remove USE_GRPC
+          - `#2638 <https://github.com/ansys/pyedb/pull/2638>`_
+
+
+`0.86.0 <https://github.com/ansys/pyedb/releases/tag/v0.86.0>`_ - October 27, 2026
+==================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Cli anstranlator
+          - `#2622 <https://github.com/ansys/pyedb/pull/2622>`_
+
+        * - Cfg via side number
+          - `#2628 <https://github.com/ansys/pyedb/pull/2628>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Xml stack import
+          - `#2611 <https://github.com/ansys/pyedb/pull/2611>`_
+
+        * - Grpc get_statistics(compute_area=True) fix
+          - `#2614 <https://github.com/ansys/pyedb/pull/2614>`_
+
+        * - Add_frequency_sweep cfg re-designed
+          - `#2624 <https://github.com/ansys/pyedb/pull/2624>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump black from 26.5.1 to 26.10.0
+          - `#2604 <https://github.com/ansys/pyedb/pull/2604>`_
+
+        * - Bump jupytext from 1.19.5 to 1.19.6
+          - `#2605 <https://github.com/ansys/pyedb/pull/2605>`_
+
+        * - Bump ruff from 0.16.10 to 0.17.0
+          - `#2606 <https://github.com/ansys/pyedb/pull/2606>`_
+
+        * - Bump actions/upload-artifact from 7.0.1 to 7.0.2
+          - `#2607 <https://github.com/ansys/pyedb/pull/2607>`_
+
+        * - Bump actions/download-artifact from 8.0.1 to 8.0.2
+          - `#2608 <https://github.com/ansys/pyedb/pull/2608>`_
+
+        * - Bump pydantic from 2.13.5 to 2.14.0
+          - `#2609 <https://github.com/ansys/pyedb/pull/2609>`_
+
+        * - Bump typer from 0.27.2 to 0.27.3
+          - `#2610 <https://github.com/ansys/pyedb/pull/2610>`_
+
+        * - Bump black from 26.10.0 to 26.10.1
+          - `#2616 <https://github.com/ansys/pyedb/pull/2616>`_
+
+        * - Bump nbconvert from 7.17.1 to 7.17.2
+          - `#2617 <https://github.com/ansys/pyedb/pull/2617>`_
+
+        * - Bump astral-sh/setup-uv from 10.2.0 to 10.3.0
+          - `#2618 <https://github.com/ansys/pyedb/pull/2618>`_
+
+        * - Bump ezdxf from 1.4.4 to 1.4.5
+          - `#2619 <https://github.com/ansys/pyedb/pull/2619>`_
+
+        * - Bump pydantic from 2.14.0 to 2.14.1
+          - `#2620 <https://github.com/ansys/pyedb/pull/2620>`_
+
+        * - Bump ruff from 0.17.0 to 0.17.1
+          - `#2621 <https://github.com/ansys/pyedb/pull/2621>`_
+
+        * - Bump ty from 0.0.89 to 0.0.90
+          - `#2627 <https://github.com/ansys/pyedb/pull/2627>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.85.0
+          - `#2602 <https://github.com/ansys/pyedb/pull/2602>`_
+
+        * - Bump release 0.86.dev0
+          - `#2603 <https://github.com/ansys/pyedb/pull/2603>`_
+
+        * - Pre-commit automatic update
+          - `#2612 <https://github.com/ansys/pyedb/pull/2612>`_, `#2623 <https://github.com/ansys/pyedb/pull/2623>`_
+
+        * - Update ansys/actions to v11.1.3 and upgrade uv.lock file
+          - `#2615 <https://github.com/ansys/pyedb/pull/2615>`_
+
+        * - Update lockfile and CI workflows
+          - `#2626 <https://github.com/ansys/pyedb/pull/2626>`_
+
+
+`0.85.0 <https://github.com/ansys/pyedb/releases/tag/v0.85.0>`_ - October 15, 2026
+==================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Correct ports on pad edges export
+          - `#2589 <https://github.com/ansys/pyedb/pull/2589>`_
+
+        * - Bwr traj
+          - `#2594 <https://github.com/ansys/pyedb/pull/2594>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Download folder following ansys-tools-common update
+          - `#2587 <https://github.com/ansys/pyedb/pull/2587>`_
+
+        * - Grpc component center fix
+          - `#2596 <https://github.com/ansys/pyedb/pull/2596>`_
+
+        * - Adding parameters with arc
+          - `#2601 <https://github.com/ansys/pyedb/pull/2601>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump ruff from 0.16.8 to 0.16.9
+          - `#2581 <https://github.com/ansys/pyedb/pull/2581>`_
+
+        * - Bump astral-sh/setup-uv from 10.1.0 to 10.2.0
+          - `#2582 <https://github.com/ansys/pyedb/pull/2582>`_
+
+        * - Bump jupyterlab from 4.6.3 to 4.6.4
+          - `#2583 <https://github.com/ansys/pyedb/pull/2583>`_
+
+        * - Bump ruff from 0.16.9 to 0.16.10
+          - `#2591 <https://github.com/ansys/pyedb/pull/2591>`_
+
+        * - Bump imageio from 2.37.4 to 2.38.0
+          - `#2592 <https://github.com/ansys/pyedb/pull/2592>`_
+
+        * - Bump ansys-tools-common from 0.5.0 to 0.5.3
+          - `#2593 <https://github.com/ansys/pyedb/pull/2593>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.84.3
+          - `#2580 <https://github.com/ansys/pyedb/pull/2580>`_
+
+        * - Pre-commit automatic update
+          - `#2585 <https://github.com/ansys/pyedb/pull/2585>`_, `#2597 <https://github.com/ansys/pyedb/pull/2597>`_
+
+
 `0.84.3 <https://github.com/ansys/pyedb/releases/tag/v0.84.3>`_ - October 01, 2026
 ==================================================================================
 
