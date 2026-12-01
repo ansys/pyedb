@@ -2317,6 +2317,38 @@ class TestOperations(BaseTestClass):
         edb_app.close(terminate_rpc_session=False)
 
     @pytest.mark.skipif(not config.use_grpc, reason="Not tested in dotnet")
+    def test_cfg_siwave_dc_and_ac_setups_do_not_import_dotnet(self, monkeypatch):
+        import sys
+
+        # A None entry makes any attempt to import the dotnet module raise ImportError.
+        monkeypatch.setitem(sys.modules, "pyedb.dotnet.database.definition.package_def", None)
+        edb_app = self.edb_examples.get_si_verse()
+        cfg = edb_app.configuration.create_config_builder()
+        cfg.setups.add_siwave_dc_setup(
+            name="DCIR_Setup",
+            dc_slider_position=1,
+            export_dc_thermal_data=False,
+        )
+        syz = cfg.setups.add_siwave_ac_setup(
+            name="SYZ_Setup",
+            pi_slider_position=1,
+            use_si_settings=False,
+        )
+        syz.add_frequency_sweep(
+            "SYZ_Sweep",
+            start="1kHz",
+            stop="1GHz",
+            step_or_count=100,
+            distribution="log_count",
+            compute_dc_point=True,
+            enforce_passivity=True,
+        )
+        edb_app.configuration.run(cfg)
+        assert "DCIR_Setup" in edb_app.setups
+        assert "SYZ_Setup" in edb_app.setups
+        edb_app.close(terminate_rpc_session=False)
+
+    @pytest.mark.skipif(not config.use_grpc, reason="Not tested in dotnet")
     def test_cfg_padstack_create_definition_and_place_instance(self):
         edb_app = self.edb_examples.get_si_verse()
         cfg_builder = edb_app.configuration.create_config_builder()

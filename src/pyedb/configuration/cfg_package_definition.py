@@ -170,7 +170,9 @@ class CfgPackageDefinitions:
 
     def set_parameters_to_edb(self):
         """Write all configured package definitions into the open EDB design."""
-        if settings.is_grpc:
+        if not self.packages:
+            return
+        if settings.is_grpc or getattr(self._pedb, "grpc", False):
             from pyedb.grpc.database.definition.package_def import PackageDef
         else:
             from pyedb.dotnet.database.definition.package_def import PackageDef
