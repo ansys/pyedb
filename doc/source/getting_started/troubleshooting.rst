@@ -81,11 +81,11 @@ package management:
     # Now you can use uv for package management
     uv pip install pyedb
 
-**Alternative workaround: preload the AEDT OpenSSL libraries (DotNet backend)**
+**Alternative workaround: load the AEDT OpenSSL libraries first (DotNet backend)**
 
 If you must keep a ``uv`` or python-build-standalone environment and use the DotNet backend (for example
 with AEDT 2025 R1), load the OpenSSL libraries shipped with AEDT *before* importing ``pyedb`` or any other
-module that pulls in OpenSSL (``ssl``, ``hashlib``, ``secrets``, ...). Windows loads a given DLL name only
+module that pulls in OpenSSL (such as ``ssl``, ``hashlib``, or ``secrets``). Windows loads a given DLL name only
 once per process, so the AEDT copies are then used by both Python and the native EDB libraries:
 
 .. code:: python
