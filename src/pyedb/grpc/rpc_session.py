@@ -74,7 +74,7 @@ class RpcSession:
         The RPC server is **not** shut down when the counter reaches zero.
         Use :meth:`close` (or pass ``terminate_rpc_session=True`` to the EDB
         ``close`` method) to explicitly terminate the server.  For standalone
-        scripts the ``atexit`` handler registered by :class:`EdbInit` ensures
+        scripts the ``atexit`` handler registered by :class:`EdbDatabaseSession` ensures
         the server process is cleaned up on interpreter exit.
 
         Returns
@@ -205,8 +205,7 @@ class RpcSession:
         >>> RpcSession.connect_to_existing_server(50051)
         True
         >>> from pyedb.grpc.edb import Edb
-        >>> edb = Edb.__new__(Edb)  # bypass __init__ server launch
-        >>> # … or use the port= shortcut on Edb.__init__ (see Edb docs)
+        >>> edb = Edb("my_design.aedb", port=50051)  # attaches without launching a server
         """
         if RpcSession.rpc_session and RpcSession._is_server_alive():
             if RpcSession.port == port:

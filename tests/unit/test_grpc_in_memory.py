@@ -26,7 +26,7 @@ import pytest
 
 from pyedb.generic.settings import settings
 from pyedb.grpc import edb_init as edb_init_module, rpc_session as rpc_session_module
-from pyedb.grpc.edb_init import EdbInit
+from pyedb.grpc.edb_init import EdbDatabaseSession
 from pyedb.grpc.rpc_session import RpcSession
 from tests.conftest import config
 
@@ -82,12 +82,12 @@ def test_edb_init_create_always_starts_rpc_session(monkeypatch):
         edb_init_module.database.Database, "create", lambda db_path: created_paths.append(db_path) or created_db
     )
 
-    edb = EdbInit.__new__(EdbInit)
+    edb = EdbDatabaseSession.__new__(EdbDatabaseSession)
     edb.version = "2026.1"
     edb.logger = settings.logger
     edb._db = None
 
-    result = EdbInit._create(edb, "dummy.aedb")
+    result = EdbDatabaseSession.create(edb, "dummy.aedb")
 
     assert result is created_db
     assert created_paths == ["dummy.aedb"]
@@ -340,7 +340,7 @@ def test_edb_close_default_terminates_session_when_last_db(monkeypatch):
 
     monkeypatch.setattr(RpcSession, "close", staticmethod(lambda: close_called.append(True)))
 
-    edb = EdbInit.__new__(EdbInit)
+    edb = EdbDatabaseSession.__new__(EdbDatabaseSession)
     edb.version = "2026.1"
     edb.logger = settings.logger
     edb._db = SimpleNamespace(close=lambda: None)
@@ -362,7 +362,7 @@ def test_edb_close_default_does_not_terminate_when_other_dbs_open(monkeypatch):
 
     monkeypatch.setattr(RpcSession, "close", staticmethod(lambda: close_called.append(True)))
 
-    edb = EdbInit.__new__(EdbInit)
+    edb = EdbDatabaseSession.__new__(EdbDatabaseSession)
     edb.version = "2026.1"
     edb.logger = settings.logger
     edb._db = SimpleNamespace(close=lambda: None)
@@ -384,7 +384,7 @@ def test_edb_close_terminate_rpc_session_false_keeps_server(monkeypatch):
 
     monkeypatch.setattr(RpcSession, "close", staticmethod(lambda: close_called.append(True)))
 
-    edb = EdbInit.__new__(EdbInit)
+    edb = EdbDatabaseSession.__new__(EdbDatabaseSession)
     edb.version = "2026.1"
     edb.logger = settings.logger
     edb._db = SimpleNamespace(close=lambda: None)
@@ -405,7 +405,7 @@ def test_edb_close_terminate_rpc_session_true_forces_shutdown(monkeypatch):
 
     monkeypatch.setattr(RpcSession, "close", staticmethod(lambda: close_called.append(True)))
 
-    edb = EdbInit.__new__(EdbInit)
+    edb = EdbDatabaseSession.__new__(EdbDatabaseSession)
     edb.version = "2026.1"
     edb.logger = settings.logger
     edb._db = SimpleNamespace(close=lambda: None)
