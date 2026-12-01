@@ -673,7 +673,8 @@ are the most relevant:
 
 * ``src/pyedb/grpc/edb_init.py``
 
-  * Session startup and database opening and closing.
+  * ``EdbDatabaseSession``: session startup and database opening and closing.
+    ``Edb`` holds an instance of it and delegates database operations to it.
 
 * ``src/pyedb/grpc/database/layout/layout.py``
 
