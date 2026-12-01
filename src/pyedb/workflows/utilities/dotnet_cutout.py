@@ -508,16 +508,16 @@ class DotNetCutout:
         _cutout : Cell
             Cutout cell to add simulation setups to.
         """
-        id = 1
+        setup_index = 1
         for _setup in self._edb.active_cell.SimulationSetups:
             if "GetSimSetupInfo" in dir(_setup):
                 # setup is an Ansys.Ansoft.Edb.Utility.HFSSSimulationSetup object
                 _hfssSimSetupInfo = _setup.GetSimSetupInfo()
-                _hfssSimSetupInfo.Name = "HFSS Setup " + str(id)  # Set name of analysis setup
+                _hfssSimSetupInfo.Name = "HFSS Setup " + str(setup_index)  # Set name of analysis setup
                 # Write the simulation setup info into the cell/design setup
                 _setup.SetSimSetupInfo(_hfssSimSetupInfo)
                 _cutout.AddSimulationSetup(_setup)  # Add simulation setup to the cutout design
-                id += 1
+                setup_index += 1
             else:
                 _cutout.AddSimulationSetup(_setup)  # Add simulation setup to the cutout design
 
