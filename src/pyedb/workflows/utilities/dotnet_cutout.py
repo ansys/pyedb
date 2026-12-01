@@ -510,8 +510,6 @@ class DotNetCutout:
         """
         id = 1
         for _setup in self._edb.active_cell.SimulationSetups:
-            # Empty string '' if coming from setup copy and don't set explicitly.
-            _setup_name = _setup.GetName()
             if "GetSimSetupInfo" in dir(_setup):
                 # setup is an Ansys.Ansoft.Edb.Utility.HFSSSimulationSetup object
                 _hfssSimSetupInfo = _setup.GetSimSetupInfo()
@@ -558,14 +556,14 @@ class DotNetCutout:
         _dbCells = [_cutout]
         if self.output_file:
             db2 = self._edb.core.Database.Create(self.output_file)
-            _success = db2.Save()
+            db2.Save()
             _dbCells = _get_convert_py_list_to_net_list()(_dbCells)
             db2.CopyCells(_dbCells)  # Copies cutout cell/design to db2 project
             if len(list(db2.CircuitCells)) > 0:
                 for net in list(list(db2.CircuitCells)[0].GetLayout().Nets):
                     if not net.GetName() in included_nets_list:
                         net.Delete()
-                _success = db2.Save()
+                db2.Save()
             for c in list(self._edb._db.TopCircuitCells):
                 if c.GetName() == _cutout.GetName():
                     c.Delete()
@@ -691,7 +689,6 @@ class DotNetCutout:
         self.logger.info_timer("Extent Creation")
         self.logger.reset_timer()
 
-        _poly_list = _get_convert_py_list_to_net_list()([_poly])
         prims_to_delete = []
         poly_to_create = []
         pins_to_delete = []
