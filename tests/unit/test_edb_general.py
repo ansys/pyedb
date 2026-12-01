@@ -139,7 +139,7 @@ def test_save_as_updates_local_file_loggers(tmp_path, monkeypatch):
     added = []
     removed = []
     edb.logger = SimpleNamespace(
-        add_file_logger=lambda log_name, logger_name: added.append((log_name, logger_name)),
+        add_file_logger=lambda log_name: added.append(log_name),
         remove_file_logger=lambda logger_name: removed.append(logger_name),
     )
     monkeypatch.setattr(settings, "enable_local_log_file", True)
@@ -148,7 +148,7 @@ def test_save_as_updates_local_file_loggers(tmp_path, monkeypatch):
 
     expected_log = os.path.join(str(tmp_path), "pyedb_renamed.log")
     assert edb.log_name == expected_log
-    assert added == [(expected_log, "Edb")]
+    assert added == [expected_log]
     assert removed == ["pyedb_original"]
 
 

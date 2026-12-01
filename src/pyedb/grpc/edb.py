@@ -343,7 +343,7 @@ class Edb:
             ):
                 raise AttributeError("Translation was unsuccessful")
             if settings.enable_local_log_file and self.log_name:
-                self.logger.add_file_logger(self.log_name, "Edb")
+                self.logger.add_file_logger(self.log_name)
             self.logger.info("EDB %s was created correctly from %s file.", self.edbpath, edbpath)
 
         elif edbpath[-3:] in settings.SUPPORTED_EDB_IMPORT_FORMATS:
@@ -1277,7 +1277,7 @@ class Edb:
             target_path = PathLib(path)
             new_log_name = str(target_path.with_name(f"pyedb_{target_path.stem}.log"))
             if settings.enable_local_log_file:
-                self.logger.add_file_logger(new_log_name, "Edb")
+                self.logger.add_file_logger(new_log_name)
                 if origin_name:
                     self.logger.remove_file_logger(origin_name)
             self.log_name = new_log_name
