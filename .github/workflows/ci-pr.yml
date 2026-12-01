@@ -506,7 +506,7 @@ jobs:
 
   docs-build:
     name: Build documentation
-    needs: [doc-style]
+    needs: [doc-style, smoke-tests]
     runs-on: ubuntu-latest
     steps:
       - name: Build documentation
