@@ -1204,6 +1204,8 @@ class Edb:
     def _clean_variables(self):
         """Initialize internal variables and perform garbage collection."""
         self.grpc = True
+        # Keep global backend flag consistent when this class is instantiated directly (not via pyedb.Edb).
+        settings.is_grpc = True
         self._materials = None
         self._components = None
         self._core_primitives = None

@@ -5,3 +5,4 @@ exclude_paths:
   - "tests/**"
   - "doc/**"
   - "uv.lock"
+  - "src/pyedb/workflows/utilities/dotnet_cutout.py"

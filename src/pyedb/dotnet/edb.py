@@ -36,7 +36,7 @@ import subprocess  # nosec B404
 import sys
 import time
 import traceback
-from typing import Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Union
 from zipfile import ZipFile as zpf
 
 from typing_extensions import deprecated
@@ -111,7 +111,9 @@ from pyedb.misc.decorators import (
     execution_timer,
 )
 from pyedb.siwave_core.product_properties import SIwaveProperties
-from pyedb.workflows.utilities.cutout import Cutout
+
+if TYPE_CHECKING:
+    from pyedb.grpc.database.terminal.bundle_terminal import BundleTerminal
 
 
 @requires_dotnet_dependency("ansys-pythonnet")
@@ -677,7 +679,7 @@ class Edb:
     @property
     def probes(
         self,
-    ) -> Dict[str, Union[PinGroupTerminal, PointTerminal, BundleTerminal, PadstackInstanceTerminal, EdgeTerminal]]:
+    ) -> Dict[str, Union[PinGroupTerminal, PointTerminal, "BundleTerminal", PadstackInstanceTerminal, EdgeTerminal]]:
         """Get all layout probes."""
         temp = {}
         for name, val in self.terminals.items():
@@ -2044,7 +2046,9 @@ class Edb:
 
 
         """
-        cutout = Cutout(self)
+        from pyedb.workflows.utilities.dotnet_cutout import DotNetCutout
+
+        cutout = DotNetCutout(self)
         cutout.expansion_size = expansion_size
         cutout.signals = signal_nets if signal_nets is not None else []
         cutout.references = reference_nets if reference_nets is not None else list(self.nets.nets.keys())
