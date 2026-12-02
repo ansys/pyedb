@@ -44,6 +44,8 @@ example_models_path = Path(__file__).parent / "example_models"
 
 @dataclass
 class TestConfig:
+    """Configuration for tests."""
+
     version: str = "2026.1"
     use_grpc: bool = True
 
