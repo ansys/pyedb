@@ -337,7 +337,12 @@ class Settings(object):
                     self.LATEST_VERSION = str(i)
                     break
             if self.LATEST_VERSION is None:
-                warnings.warn("No stable version of AEDT is found.", stacklevel=2)
+                self.LATEST_VERSION = max(self.INSTALLED_VERSIONS, key=float)
+                warnings.warn(
+                    f"No stable version of AEDT is found. Using {self.LATEST_VERSION}, "
+                    "which may be a prerelease and is not guaranteed to be compatible.",
+                    stacklevel=2,
+                )
 
         if len(self.INSTALLED_STUDENT_VERSIONS):
             self.LATEST_STUDENT_VERSION = max(
