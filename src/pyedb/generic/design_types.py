@@ -157,7 +157,9 @@ def Edb(
         Whether to open EBD in read-only mode when it is owned by HFSS 3D Layout.
         The default is ``False``.
     version : str, optional
-        Version of EDB to use. The default is ``None``.
+        Version of EDB to use. The default is ``None``, which uses the version previously specified
+        in settings, or the latest installed stable version. If no stable version is installed, the
+        latest installed version is selected with a warning.
     isaedtowned : bool, optional
         Whether to launch EDB from HFSS 3D Layout. The default is ``False``.
     oproject : Any, optional
