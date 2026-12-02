@@ -23,8 +23,6 @@ repos:
   hooks:
   - id: codespell
     args: ["--ignore-words", "doc/styles/config/vocabularies/ANSYS/accept.txt"]
-    additional_dependencies:
-    - tomli
 
 - repo: https://github.com/pre-commit-ci/pre-commit-ci-config
   rev: 500543de231a91e6157db630075d70320709b834  # frozen: v1.6.1

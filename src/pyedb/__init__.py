@@ -24,7 +24,16 @@ import os
 import sys
 import warnings
 
-LATEST_DEPRECATED_PYTHON_VERSION = (3, 7)
+LATEST_DEPRECATED_PYTHON_VERSION = (3, 12)
+"""Latest deprecated python version."""
+PYTHON_VERSION_WARNING = (
+    "As part of our ongoing efforts to align with the Python Scientific Community's "
+    "best practices, we are moving towards adopting SPEC 0000 "
+    "(https://scientific-python.org/specs/spec-0000/). To ensure compatibility and "
+    "take full advantage of the latest features and improvements, we strongly "
+    "recommend updating the Python version being used."
+)
+"""Python version warning."""
 
 
 def deprecation_warning():
@@ -41,13 +50,7 @@ def deprecation_warning():
 
     current_version = sys.version_info[:2]
     if current_version <= LATEST_DEPRECATED_PYTHON_VERSION:
-        str_current_version = "{}.{}".format(*sys.version_info[:2])
-        warnings.warn(
-            "Current python version ({}) is deprecated in PyEDB. We encourage you "
-            "to upgrade to the latest version to benefit from the latest features "
-            "and security updates.".format(str_current_version),
-            PendingDeprecationWarning,
-        )
+        warnings.warn(PYTHON_VERSION_WARNING, FutureWarning)
 
     # Restore warnings showwarning
     warnings.showwarning = existing_showwarning
