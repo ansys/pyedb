@@ -100,7 +100,6 @@ tests = [
     "pytest>=7.4.0,<9.3",
     "pytest-cov>=4.0.0,<7.2",
     "pytest-xdist>=3.5.0,<3.9",
-    "pytest-rerunfailures>=14.0,<17",
 ]
 
 [project.entry-points."pyaedt.cli"]
@@ -291,11 +290,6 @@ markers = [
     "no_licence: mark test that do not need a licence."
 ]
 testpaths = "tests"
-# Automatically retry flaky tests up to 2 times with a 10-second delay between
-# attempts.  This catches transient gRPC/filesystem race conditions without
-# masking real failures (a test must fail 6 times in a row to be reported).
-reruns = 1
-reruns_delay = 10
 #addopts = "-ra --cov=src/pyedb --cov-report html:.cov/html --cov-report xml:.cov/xml --cov-report term -vv"
 
 [tool.numpydoc_validation]

@@ -142,7 +142,7 @@ jobs:
       - name: Run unit tests
         run: |
           source .venv/bin/activate
-          pytest tests/unit -vvv --cov
+          pytest tests/unit -q --cov --cov-report= --color=yes -rfE
 
       - name: Create coverage files
         run: |
@@ -204,7 +204,7 @@ jobs:
       - name: Run unit tests
         run: |
           source .venv/bin/activate
-          pytest tests/unit -vvv --cov
+          pytest tests/unit -q --cov --cov-report= --color=yes -rfE
 
       - name: Create coverage files
         run: |
@@ -269,7 +269,7 @@ jobs:
       - name: Executing system tests
         run: |
           . .venv\Scripts\activate
-          pytest tests/system --cov=pyedb --color=yes -ra
+          pytest tests/system -q --cov=pyedb --cov-report= --color=yes -rfE
         timeout-minutes: 60
 
 
@@ -336,7 +336,7 @@ jobs:
       - name: Executing system tests
         run: |
           . .venv\Scripts\activate
-          pytest tests/system --cov=pyedb --color=yes -ra
+          pytest tests/system -q --cov=pyedb --cov-report= --color=yes -rfE
         timeout-minutes: 60
 
 
@@ -410,7 +410,7 @@ jobs:
       - name: Executing system tests
         run: |
           source .venv/bin/activate
-          pytest tests/system --cov=pyedb --color=yes -ra
+          pytest tests/system -q --cov=pyedb --cov-report= --color=yes -rfE
         timeout-minutes: 60
 
 
@@ -484,7 +484,7 @@ jobs:
       - name: Executing system tests
         run: |
           source .venv/bin/activate
-          pytest tests/system --cov=pyedb --color=yes -ra
+          pytest tests/system -q --cov=pyedb --cov-report= --color=yes -rfE
         timeout-minutes: 60
 
 
