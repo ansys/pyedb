@@ -44,9 +44,11 @@ example_models_path = Path(__file__).parent / "example_models"
 
 @dataclass
 class TestConfig:
-    """Configuration for tests."""
+    @property
+    def version(self):
+        return self.desktopVersion
 
-    version: str = "2026.1"
+    desktopVersion: str = "2026.1"
     use_grpc: bool = True
 
 
