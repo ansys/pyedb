@@ -679,20 +679,12 @@ class Modeler(object):
             )
         else:
             rep_type = "center_width_height"
-            if isinstance(width, str):
-                if width in self._pedb.variables:
-                    width = self._pedb.value(width, self._pedb.active_cell)
-                else:
-                    width = self._pedb.value(width)
-            else:
-                width = self._pedb.value(width)
-            if isinstance(height, str):
-                if height in self._pedb.variables:
-                    height = self._pedb.value(height, self._pedb.active_cell)
-                else:
-                    height = self._pedb.value(width)
-            else:
-                height = self._pedb.value(width)
+            if not center_point:
+                center_point = [0.0, 0.0]
+            # ``Edb.value`` evaluates string expressions in the active cell context, which
+            # supports design variables and expressions such as ``"2*W"``.
+            width = self._pedb.value(width)
+            height = self._pedb.value(height)
             rect = Rectangle.create(
                 layout=self._pedb.active_layout,
                 layer=layer_name,
