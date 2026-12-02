@@ -726,7 +726,7 @@ def _assert_inside(rect, pad):
     )
 
 
-@pytest.mark.skipif(not config.use_grpc, reason="gRPC backend only")
+@pytest.mark.skipif(not config["use_grpc"], reason="gRPC backend only")
 @pytest.mark.usefixtures("close_rpc_session")
 class TestPadstacksCoverage(BaseTestClass):
     """Additional tests to push coverage above 90 % (gRPC backend only)."""
@@ -948,7 +948,7 @@ class TestPadstackCreation:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
 
         pad_name = edb.padstacks.create(
@@ -986,7 +986,7 @@ class TestPadstackCreation:
         edb = Edb(
             os.path.join(self.local_scratch.path, "no_ghost_nets.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
 
         # A minimal two-layer stackup is required for padstack placement

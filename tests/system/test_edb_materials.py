@@ -349,7 +349,7 @@ class TestClass(BaseTestClass):
         edbapp.materials["FR4_epoxy"].thermal_conductivity = 0.294
         edbapp.close(terminate_rpc_session=False)
 
-    @pytest.mark.skipif(not config.use_grpc, reason="Causing memory violation")
+    @pytest.mark.skipif(not config["use_grpc"], reason="Causing memory violation")
     def test_material_thermal_modifier(self):
         edbapp = self.edb_examples.create_empty_edb()
         THERMAL_MODIFIER = {
@@ -368,7 +368,7 @@ class TestClass(BaseTestClass):
         edbapp.close(terminate_rpc_session=False)
 
 
-@pytest.mark.skipif(not config.use_grpc, reason="Material equations are only supported by the gRPC backend")
+@pytest.mark.skipif(not config["use_grpc"], reason="Material equations are only supported by the gRPC backend")
 class TestMaterialEquations(BaseTestClass):
     PERMITTIVITY_EQUATION = "3.24799+0.00785013*ln((2.53303e+22+Freq*Freq)/(1.93339e+09+Freq*Freq))"
     CONDUCTIVITY_EQUATION = "1e-12+8.73444e-13*Freq*(atan(Freq/43970.3)-atan(Freq/1.59155e+11))"
@@ -575,6 +575,6 @@ class TestDielectricModel(BaseTestClass):
         assert ds_model.frequency == 1e9
         assert ds_model.loss_tangent_at_frequency == 0.02
         assert ds_model.relative_permittivity_at_frequency == 4
-        if not config.use_grpc:
+        if not config["use_grpc"]:
             assert ds_model.use_dc_relative_permittivity is False
         edbapp.close(terminate_rpc_session=False)

@@ -103,7 +103,7 @@ class TestClass(BaseTestClass):
         edb.close(terminate_rpc_session=False)
 
     @pytest.mark.skipif(
-        config.use_grpc and ansys.edb.core.__version__ == "0.2.6",
+        config["use_grpc"] and ansys.edb.core.__version__ == "0.2.6",
         reason="Test skipped for ansys-edb-core version 0.2.6",
     )
     def test_edb_statistics(self):
@@ -125,7 +125,7 @@ class TestClass(BaseTestClass):
         edb.close(terminate_rpc_session=False)
 
     @pytest.mark.skipif(
-        config.use_grpc and ansys.edb.core.__version__ == "0.2.6",
+        config["use_grpc"] and ansys.edb.core.__version__ == "0.2.6",
         reason="Test skipped for ansys-edb-core version 0.2.6",
     )
     def test_edb_settings(self):
@@ -134,7 +134,7 @@ class TestClass(BaseTestClass):
         assert type(edbapp.logger) == EdbLogger
         assert edbapp.version == config.version
         assert edbapp.base_path == edbapp.ansys_em_path
-        assert edbapp.grpc == config.use_grpc
+        assert edbapp.grpc == config["use_grpc"]
         val = edbapp.value(1)
         assert val
         edbapp.add_design_variable("test", 1)
@@ -184,7 +184,7 @@ class TestEdbLifecycle:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
         assert edb
         assert edb.active_layout
@@ -215,7 +215,7 @@ class TestEdbLifecycle:
         else:
             monkeypatch.setenv("HOME", fake_home)
 
-        edbapp_without_path = Edb(version=config.version, isreadonly=False, grpc=config.use_grpc)
+        edbapp_without_path = Edb(version=config.version, isreadonly=False, grpc=config["use_grpc"])
         try:
             time.sleep(2)
             # Regression guard: the fallback project must live under the scratch
@@ -231,7 +231,7 @@ class TestEdbLifecycle:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
         edb.add_design_variable(variable_name="var1", variable_value=0.01)
         edb.add_design_variable(variable_name="var2", variable_value="10um")
@@ -264,7 +264,7 @@ class TestEdbLifecycle:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
         if edb.grpc:
             edb.add_design_variable(variable_name="ant_length", variable_value="1cm")
@@ -288,7 +288,7 @@ class TestEdbLifecycle:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
         edb.add_design_variable("ant_length", "1cm")
         if edb.grpc:
@@ -302,7 +302,7 @@ class TestEdbLifecycle:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
         edb.add_design_variable(variable_name="ant_length", variable_value="1cm")
         edb.add_design_variable(variable_name="my_parameter_default", variable_value="1mm")
@@ -331,7 +331,7 @@ class TestEdbLifecycle:
         edb = Edb(
             os.path.join(self.local_scratch.path, "temp.aedb"),
             version=config.version,
-            grpc=config.use_grpc,
+            grpc=config["use_grpc"],
         )
         edb.add_design_variable("ant_length", "1cm")
         assert edb["ant_length"].value == 0.01
@@ -348,7 +348,7 @@ class TestEdbLifecycle:
         aedt_file = os.path.splitext(edbpath)[0] + ".aedt"
         expected_deleted = [aedt_file, aedt_file + ".lock"]
 
-        edb = Edb(edbpath=edbpath, version=config.version, grpc=config.use_grpc, remove_existing_aedt=True)
+        edb = Edb(edbpath=edbpath, version=config.version, grpc=config["use_grpc"], remove_existing_aedt=True)
         edb.close(terminate_rpc_session=False)
 
         for f in expected_deleted:
@@ -362,7 +362,7 @@ class TestEdbLifecycle:
         mock_unlink.side_effect = Exception("Could not delete file")
 
         edbpath = os.path.join(self.local_scratch.path, "conflict_fail_test.aedb")
-        edb = Edb(edbpath=edbpath, version=config.version, grpc=config.use_grpc, remove_existing_aedt=True)
+        edb = Edb(edbpath=edbpath, version=config.version, grpc=config["use_grpc"], remove_existing_aedt=True)
         edb.close(terminate_rpc_session=False)
 
         aedt_file = os.path.splitext(edbpath)[0] + ".aedt"
@@ -377,7 +377,7 @@ class TestEdbLifecycle:
         mock_isfile.side_effect = lambda f: f.endswith((".aedt", ".aedt.lock"))
 
         edbpath = os.path.join(self.local_scratch.path, "conflict_keep_test.aedb")
-        edb = Edb(edbpath=edbpath, version=config.version, grpc=config.use_grpc)
+        edb = Edb(edbpath=edbpath, version=config.version, grpc=config["use_grpc"])
         edb.close(terminate_rpc_session=False)
 
         mock_unlink.assert_not_called()

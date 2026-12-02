@@ -99,11 +99,29 @@ def test_general():
 
 @patch("os.environ", {"ANSYSEM_ROOT952": "/fake/path952"})
 def test_no_stable_version():
-    settings = Settings()
-    settings.specified_version = "2092.2"
+    with pytest.warns(UserWarning, match="No stable version of AEDT.*2095.2"):
+        settings = Settings()
     assert settings.INSTALLED_VERSIONS == {
         "2095.2": "/fake/path952",
     }
+    assert settings.LATEST_VERSION == "2095.2"
+
+
+@patch("os.environ", {"ANSYSEM_ROOT271": "/fake/path271"})
+def test_default_version_when_only_newer_release_is_installed():
+    with pytest.warns(UserWarning, match="No stable version of AEDT.*2027.1"):
+        settings = Settings()
+
+    assert settings.INSTALLED_VERSIONS == {"2027.1": "/fake/path271"}
+    assert settings.LATEST_VERSION == "2027.1"
+
+
+@patch("os.environ", {"ANSYSEM_ROOT271": "/fake/path271", "ANSYSEM_ROOT272": "/fake/path272"})
+def test_default_version_picks_newest_prerelease():
+    with pytest.warns(UserWarning, match="No stable version of AEDT.*2027.2"):
+        settings = Settings()
+
+    assert settings.LATEST_VERSION == "2027.2"
 
 
 @patch("os.path.exists")

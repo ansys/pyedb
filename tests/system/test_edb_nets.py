@@ -159,7 +159,7 @@ class TestClass(BaseTestClass):
         assert edbapp.nets.merge_nets_polygons(["net1", "net2"])
         edbapp.close(terminate_rpc_session=False)
 
-    @pytest.mark.skipif(not config.use_grpc, reason="skipping dotnet test")
+    @pytest.mark.skipif(not config["use_grpc"], reason="skipping dotnet test")
     def test_differential_pairs_queries(self):
         """Evaluate differential pairs queries"""
         edbapp = self.edb_examples.get_si_verse()

@@ -20,13 +20,14 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+import os
 import sys
 from types import ModuleType
 
 import pytest
 
 from pyedb.generic import design_types
-from pyedb.generic.settings import settings
+from pyedb.generic.settings import Settings, settings
 from tests.conftest import config
 
 
@@ -93,6 +94,52 @@ def test_edb_defaults_to_dotnet_before_2026_1(restore_settings_state, fake_backe
     assert settings.specified_version == "2025.2"
     assert settings.is_grpc is False
     assert settings.is_in_memory is False
+
+
+def test_edb_passes_selected_default_version_to_grpc(restore_settings_state, fake_backends):
+    settings.INSTALLED_VERSIONS["2027.1"] = "C:/fake/271"
+
+    backend, kwargs = design_types.Edb()
+
+    assert backend == "grpc"
+    assert settings.specified_version == "2026.1"
+    assert kwargs["version"] == "2026.1"
+
+
+def test_edb_passes_newer_default_version_to_grpc(restore_settings_state, fake_backends):
+    settings.LATEST_VERSION = "2027.1"
+    settings.INSTALLED_VERSIONS = {"2027.1": "C:/fake/271"}
+
+    backend, kwargs = design_types.Edb()
+
+    assert backend == "grpc"
+    assert settings.specified_version == "2027.1"
+    assert kwargs["version"] == "2027.1"
+
+
+def test_edb_discovers_prerelease_as_default(monkeypatch, fake_backends):
+    for name in tuple(os.environ):
+        if name.startswith(("ANSYSEM_ROOT", "ANSYSEMSV_ROOT", "ANSYSEM_PY_CLIENT_ROOT")):
+            monkeypatch.delenv(name)
+    monkeypatch.setenv("ANSYSEM_ROOT271", "C:/fake/271")
+    with pytest.warns(UserWarning, match="No stable version of AEDT.*2027.1"):
+        detected_settings = Settings()
+    monkeypatch.setattr(design_types, "settings", detected_settings)
+
+    backend, kwargs = design_types.Edb()
+
+    assert backend == "grpc"
+    assert kwargs["version"] == "2027.1"
+
+
+def test_edb_accepts_explicit_prerelease(restore_settings_state, fake_backends):
+    settings.INSTALLED_VERSIONS["2027.1"] = "C:/fake/271"
+
+    backend, kwargs = design_types.Edb(version="2027.1")
+
+    assert backend == "grpc"
+    assert settings.specified_version == "2027.1"
+    assert kwargs["version"] == "2027.1"
 
 
 def test_edb_respects_explicit_grpc_override(restore_settings_state, fake_backends):

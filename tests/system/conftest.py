@@ -54,7 +54,7 @@ def close_rpc_session(init_scratch):
        starts a new server.
     """
     yield
-    if config.use_grpc:
+    if config["use_grpc"]:
         # Defensive reset: if tests crashed and left the ref-count dirty,
         # RpcSession.close() would be skipped by the default teardown path.
         # Force it to zero so the explicit close() below always runs.
