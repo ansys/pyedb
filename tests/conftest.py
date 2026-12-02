@@ -44,11 +44,7 @@ example_models_path = Path(__file__).parent / "example_models"
 
 @dataclass
 class TestConfig:
-    @property
-    def version(self):
-        return self.desktopVersion
-
-    desktopVersion: str = "2026.1"
+    version: str = "2026.1"
     use_grpc: bool = True
 
 
@@ -63,11 +59,14 @@ local_config_file = os.path.join(local_path, "local_config.json")
 if os.path.exists(local_config_file):
     try:
         with open(local_config_file) as f:
-            local_config_dict = json.load(f)
+            local_config_dict: dict = json.load(f)
         # Update config with values from JSON file
         for key, value in local_config_dict.items():
             if hasattr(config, key):
                 setattr(config, key, value)
+            # NOTE: Used to ensure common behavior within the pyaedt ecosystem
+            elif key == "desktopVersion":
+                config.version = value
     except Exception:  # pragma: no cover
         pass
 
