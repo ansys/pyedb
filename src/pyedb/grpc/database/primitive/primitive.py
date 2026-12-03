@@ -324,6 +324,18 @@ class Primitive:
                     area -= void_pd.area()
         return area
 
+    def _value_to_float(self, value) -> float:
+        """Evaluate a point coordinate to a plain float.
+
+        Parametric values (design or project variables, or expressions) are evaluated in the
+        context of the active cell, because values coming from polygon data usually carry no
+        variable owner and cannot be resolved on their own.
+        """
+        if value.is_parametric:
+            return self._pedb.active_cell.get_variable_value(str(value)).double
+        else:
+            return value.double
+
     def _get_points_for_plot(self, my_net_points, num) -> tuple[list[float], list[float]]:
         """
         Get the points to be plotted.
@@ -334,16 +346,17 @@ class Primitive:
         x = []
         y = []
         n_points = len(my_net_points)
+        to_float = self._value_to_float
         for i, point in enumerate(my_net_points):
             if not point.is_arc:
-                x.append(point.x.double)
-                y.append(point.y.double)
+                x.append(to_float(point.x))
+                y.append(to_float(point.y))
             else:
-                arc_h = point.arc_height.double
+                arc_h = to_float(point.arc_height)
                 prev_point = my_net_points[i - 1]
                 next_point = my_net_points[i + 1] if i + 1 < n_points else my_net_points[0]
-                p1 = [prev_point.x.double, prev_point.y.double]
-                p2 = [next_point.x.double, next_point.y.double]
+                p1 = [to_float(prev_point.x), to_float(prev_point.y)]
+                p2 = [to_float(next_point.x), to_float(next_point.y)]
                 x_arc, y_arc = compute_arc_points(p1, p2, arc_h, num)
                 x.extend(x_arc)
                 y.extend(y_arc)
