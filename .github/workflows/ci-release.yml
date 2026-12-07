@@ -571,6 +571,7 @@ jobs:
           pytest -v external/pyaedt/tests/system/layout/test_3dlayout_modeler.py
           pytest -v external/pyaedt/tests/system/general/test_primitives_3d.py::test_insert_layout_component
           pytest -v external/pyaedt/tests/system/general/test_hfss.py::test_import_dxf
+          pytest -v external/pyaedt/tests/system/general/test_maxwell_3d.py::test_layout_harmonic
         timeout-minutes: 180
 
       - name: Run PyAEDT solvers tests
