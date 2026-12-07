@@ -61,7 +61,7 @@ deprecation_warning()
 #
 
 pyedb_path = os.path.dirname(__file__)
-__version__ = "0.89.dev0"
+__version__ = "0.90.dev0"
 version = __version__
 
 #
