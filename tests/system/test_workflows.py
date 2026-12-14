@@ -148,11 +148,73 @@ class TestClass(BaseTestClass):
     def test_physical_merge(self):
         main_board = self.edb_examples.get_si_verse()
         merged_package = self.edb_examples.get_package()
+        void_count = sum(len(p.voids) for p in merged_package.layout.primitives_by_layer["TOP"] if not p.is_void)
+        solder_height = merged_package.components["BGA"].solder_ball_height
         main_board.physical_merge(merged_edb=merged_package, vector=(0, 0.4e-3), prefix="test_")
-        assert len(main_board.stackup.layers) == 24  # nosec: B101
+        layers = main_board.stackup.layers
+        assert len(layers) == 25
+        assert layers["test_solder_ball_clearance"].thickness == pytest.approx(solder_height)
+        assert main_board.components["test_BGA"].solder_ball_height == pytest.approx(solder_height)
         assert "test_TOP" in main_board.stackup.layers  # nosec: B101
-        assert len(main_board.modeler.primitives_by_layer["test_TOP"]) == 424  # nosec: B101
+        top = main_board.layout.primitives_by_layer["test_TOP"]
+        assert sum(not p.is_void for p in top) == 424  # nosec: B101
+        assert sum(len(p.voids) for p in top if not p.is_void) == void_count
         main_board.close(terminate_rpc_session=False)
+
+    @pytest.mark.parametrize("overlap", [True, False])
+    def test_physical_merge_leaves_clearance_below_host_solder_balls(self, overlap):
+        with self.edb_examples.get_package() as host, self.edb_examples.create_empty_edb() as source:
+            host.stackup.mode = "overlapping"
+            source.stackup.add_layer("Contact", thickness=20e-6, material=host.stackup.layers["BOTTOM"].material)
+            source.modeler.create_circle("Contact", 0.1, 0.1, 1e-4)
+            bottom = host.stackup.layers["BOTTOM"].lower_elevation
+            bga = host.components["BGA"]
+            x, y = bga.center
+            vector = (x - 0.1, y - 0.1) if overlap else (0.0, 0.0)
+
+            assert host.physical_merge(source, on_top=False, vector=vector, show_progress=False)
+            layers = host.stackup.layers
+            assert layers["BOTTOM"].lower_elevation == pytest.approx(bottom)
+            assert layers["merged_Contact"].upper_elevation == pytest.approx(
+                bottom - (bga.solder_ball_height if overlap else 0.0)
+            )
+
+    @pytest.mark.parametrize(("on_top", "elevation"), [(True, 20e-6), (False, -15e-6)])
+    def test_physical_merge_preserves_overlapping_elevations(self, on_top, elevation):
+        with self.edb_examples.create_empty_edb() as host, self.edb_examples.create_empty_edb() as source:
+            host.stackup.mode = source.stackup.mode = "overlapping"
+            host.stackup.add_layer("Contact", thickness=20e-6)
+            source.stackup.add_layer("Fill", layer_type="dielectric", thickness=5e-6, method="add_at_elevation")
+            source.stackup.add_layer("Metal", thickness=12e-6, method="add_at_elevation", elevation=3e-6)
+
+            assert host.physical_merge(source, on_top=on_top, show_progress=False)
+            layers = host.stackup.layers
+            assert layers["Contact"].lower_elevation == pytest.approx(0.0)
+            assert layers["merged_Fill"].lower_elevation == pytest.approx(elevation)
+            assert layers["merged_Metal"].lower_elevation == pytest.approx(elevation + 3e-6)
+
+    @pytest.mark.parametrize("target", [(0.0, 1e-3), (2e-3, 0.0)])
+    def test_physical_merge_aligns_pin_and_polygon(self, target):
+        with self.edb_examples.create_empty_edb() as host, self.edb_examples.create_empty_edb() as source:
+            host.stackup.add_layer("Contact")
+            source.stackup.add_layer("Metal")
+            host.padstacks.create("Pin", has_hole=False)
+            pin = host.padstacks.place(target, "Pin", is_pin=True)
+            source.padstacks.create("Pin", has_hole=False)
+            source.padstacks.place((0, 0), "Pin", via_name="MarkerPin", is_pin=True)
+            radius = 1e-4
+            marker = source.modeler.create_polygon(
+                [(-radius, -radius), (-radius, radius), (radius, radius), (radius, -radius)], "Metal"
+            )
+            with pytest.raises(ValueError, match="XY center or position"):
+                host.physical_merge(source, mapping=(pin, object()))
+
+            assert host.physical_merge(source, vector=(1.0, 1.0), mapping=(pin, marker), show_progress=False)
+            (merged_marker,) = host.layout.primitives_by_layer["merged_Metal"]
+            assert tuple(coord.value for coord in merged_marker.center) == pytest.approx(target)
+            merged_pin = next(p for p in host.padstacks.instances.values() if p.name == "merged_MarkerPin")
+            assert merged_pin.position == pytest.approx(target)
+            assert pin.position == pytest.approx(target)
 
     @pytest.mark.skipif(not config.use_grpc, reason="DotNet deprecated, missing method.")
     def test_run_siwave_validation_check(self):
