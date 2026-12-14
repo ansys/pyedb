@@ -207,8 +207,14 @@ API reference index
 
 Examples
 --------
-Complete PCIe 4th gen sign-off
+
+.. vale Google.Headings = NO
+
+Complete PCIe Gen-4 sign-off
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. vale Google.Headings = YES
+
 .. code-block:: python
 
    cfg = create_hfss_auto_configuration(
