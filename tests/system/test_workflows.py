@@ -144,7 +144,7 @@ class TestClass(BaseTestClass):
         assert log_parser.is_completed()
         assert not log_parser.is_aborted()
 
-    @pytest.mark.skipif(not config.use_grpc, reason="DotNet deprecated, missing method.")
+    @pytest.mark.skipif(not config.use_grpc, reason="Physical merge is only available with gRPC.")
     def test_physical_merge(self):
         main_board = self.edb_examples.get_si_verse()
         merged_package = self.edb_examples.get_package()
@@ -161,6 +161,7 @@ class TestClass(BaseTestClass):
         assert sum(len(p.voids) for p in top if not p.is_void) == void_count
         main_board.close(terminate_rpc_session=False)
 
+    @pytest.mark.skipif(not config.use_grpc, reason="Physical merge is only available with gRPC.")
     @pytest.mark.parametrize("overlap", [True, False])
     def test_physical_merge_leaves_clearance_below_host_solder_balls(self, overlap):
         with self.edb_examples.get_package() as host, self.edb_examples.create_empty_edb() as source:
@@ -179,6 +180,7 @@ class TestClass(BaseTestClass):
                 bottom - (bga.solder_ball_height if overlap else 0.0)
             )
 
+    @pytest.mark.skipif(not config.use_grpc, reason="Physical merge is only available with gRPC.")
     @pytest.mark.parametrize(("on_top", "elevation"), [(True, 20e-6), (False, -15e-6)])
     def test_physical_merge_preserves_overlapping_elevations(self, on_top, elevation):
         with self.edb_examples.create_empty_edb() as host, self.edb_examples.create_empty_edb() as source:
@@ -193,6 +195,7 @@ class TestClass(BaseTestClass):
             assert layers["merged_Fill"].lower_elevation == pytest.approx(elevation)
             assert layers["merged_Metal"].lower_elevation == pytest.approx(elevation + 3e-6)
 
+    @pytest.mark.skipif(not config.use_grpc, reason="Physical merge is only available with gRPC.")
     @pytest.mark.parametrize("target", [(0.0, 1e-3), (2e-3, 0.0)])
     def test_physical_merge_aligns_pin_and_polygon(self, target):
         with self.edb_examples.create_empty_edb() as host, self.edb_examples.create_empty_edb() as source:
