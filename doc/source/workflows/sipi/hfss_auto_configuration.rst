@@ -44,7 +44,7 @@ Design philosophy
 * **No manual GUI work**—100 % script driven
 * **Repeatable**—identical settings for every net, every run
 * **Scalable**—cut-outs + batching keep problem size small enough for overnight turnaround on a 32-core box
-* **Extensible**—every numeric setting, port type or mesh strategy is exposed as a dataclass field
+* **Extensible**—every numeric setting, port type or mesh strategy is exposed as a ``dataclass`` field
 
 Minimal quick-start
 -------------------
@@ -207,8 +207,14 @@ API reference index
 
 Examples
 --------
+
+.. vale Google.Headings = NO
+
 Complete PCIe Gen-4 sign-off
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. vale Google.Headings = YES
+
 .. code-block:: python
 
    cfg = create_hfss_auto_configuration(
