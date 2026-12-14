@@ -154,3 +154,10 @@ ore
 [Gg]roiss
 [Hh]uray
 synopsys
+[Bb]ackdrill
+[Bb]ondwires?
+[Mm]icrostrip
+[Pp]adstacks?
+[Pp]y[Ee][Dd][Bb]
+[Ss]ubpackages?
+[Ss]ubcircuits?
