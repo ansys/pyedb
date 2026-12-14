@@ -20,14 +20,17 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+from math import isfinite
 from time import time
 from typing import Union
 
+from ansys.edb.core.definition.solder_ball_property import SolderballPlacement
 from ansys.edb.core.primitive.padstack_instance import PadstackInstance as CorePadstackInstance
 from ansys.edb.core.utility.layer_map import (
     LayerMap as CoreLayerMap,
     LayerMapUniqueDirection as CoreLayerMapUniqueDirection,
 )
+from ansys.edb.core.utility.value import Value as CoreValue
 
 from pyedb import Edb
 from pyedb.workflows.utilities.helpers import finish_progress, print_progress
@@ -46,14 +49,66 @@ def __layer_mapping(direction):
     return core_layer_map
 
 
-def __add_layers_to_hosting_edb(hosting_edb, merged_edb, base_layer, prefix, on_top, grpc):
-    if on_top:
-        layers = dict(reversed(merged_edb.stackup.layers.items()))
-        add_method = "add_on_top"
-    else:
-        layers = merged_edb.stackup.layers
-        add_method = "add_below"
-    for layer_name, layer in layers.items():
+def _alignment_center(obj):
+    center = getattr(obj, "center", None)
+    if center is None:
+        center = getattr(obj, "position", None)
+    try:
+        x, y = (float(coord.value if isinstance(coord, CoreValue) else coord) for coord in center)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Each mapping object must expose an XY center or position in meters.") from exc
+    if not (isfinite(x) and isfinite(y)):
+        raise ValueError("Mapping coordinates must be finite.")
+    return x, y
+
+
+def _overlaps(a, b):
+    return all(a[i] <= b[i + 2] and b[i] <= a[i + 2] for i in (0, 1))
+
+
+def _interface_solder_height(edb, layer_name, above, footprint=None):
+    side = SolderballPlacement.ABOVE_PADSTACK if above else SolderballPlacement.BELOW_PADSTACK
+    return max(
+        (
+            height
+            for comp in edb.components.instances.values()
+            if comp.placement_layer == layer_name
+            and (height := comp.solder_ball_height) > 0
+            and comp.solder_ball_placement in (side.value, SolderballPlacement.UNKNOWN_PLACEMENT.value)
+            and (footprint is None or _overlaps(comp.bounding_box, footprint))
+        ),
+        default=0.0,
+    )
+
+
+def __add_layers_to_hosting_edb(hosting_edb, merged_edb, base_layer, prefix, on_top, grpc, vector):
+    layers = merged_edb.stackup.layers
+    add_method = "add_on_top" if on_top else "add_on_bottom"
+    z_offset = None
+    source_signals = merged_edb.stackup.signal_layers
+    source_contact = next(reversed(source_signals) if on_top else iter(source_signals), None)
+    clearance = _interface_solder_height(merged_edb, source_contact, not on_top) if source_contact else 0.0
+    if merged_edb.layout.primitives or merged_edb.padstacks.instances:
+        bounds = merged_edb.hfss.get_layout_bounding_box(digit_resolution=15)
+        footprint = [coord + vector[i % 2] for i, coord in enumerate(bounds)]
+        clearance = max(clearance, _interface_solder_height(hosting_edb, base_layer, on_top, footprint))
+    if layers and hosting_edb.stackup.mode == "overlapping":
+        contact = hosting_edb.stackup.layers[base_layer]
+        if on_top:
+            z_offset = contact.upper_elevation + clearance - min(layer.lower_elevation for layer in layers.values())
+        else:
+            z_offset = contact.lower_elevation - clearance - max(layer.upper_elevation for layer in layers.values())
+        add_method = "add_at_elevation"
+    elif layers and clearance > 0:
+        hosting_edb.stackup.add_layer(
+            layer_name=f"{prefix}solder_ball_clearance",
+            method=add_method,
+            layer_type="dielectric",
+            material="air",
+            thickness=clearance,
+        )
+
+    for layer_name, layer in reversed(layers.items()) if on_top else layers.items():
         hosting_edb.stackup.add_layer(
             layer_name=f"{prefix}{layer_name}",
             base_layer=base_layer,
@@ -61,6 +116,7 @@ def __add_layers_to_hosting_edb(hosting_edb, merged_edb, base_layer, prefix, on_
             material=layer.material,
             thickness=layer.thickness,
             layer_type=layer.type,
+            elevation=layer.lower_elevation + z_offset if z_offset is not None else None,
         )
         base_layer = hosting_edb.stackup.layers[f"{prefix}{layer_name}"]
         if grpc:
@@ -124,6 +180,7 @@ def __add_primitives(
     start = time()
     total_primitives = len(primitives)
     primitive_count = 0
+    translate = any(vector)
     # print initial progress (0/total)
     if show_progress:
         print_progress(0, total_primitives, start, prefix_desc="Merging primitives")
@@ -141,14 +198,14 @@ def __add_primitives(
             else:
                 layer_name = None
         if primitive_type in ["polygon", "rectangle"]:
-            polygon_data = primitive.polygon_data
-            if vector[0] and vector[1]:
-                polygon_data = polygon_data.core.move(vector)
+            polygon_data = primitive.polygon_data.core
+            if translate:
+                polygon_data = polygon_data.move(vector)
             voids = []
             for void in primitive.voids:
-                void_polygon_data = void.polygon_data
-                if vector[0] and vector[1]:
-                    void_polygon_data = void_polygon_data.core.move(vector)
+                void_polygon_data = void.polygon_data.core
+                if translate:
+                    void_polygon_data = void_polygon_data.move(vector)
                 voids.append(void_polygon_data)
             if layer_name:
                 hosting_edb.modeler.create_polygon(
@@ -168,7 +225,7 @@ def __add_primitives(
             if hasattr(primitive, "width"):
                 width = primitive.width
                 center_line = primitive.core.center_line
-                if vector[0] and vector[1]:
+                if translate:
                     center_line = center_line.move(vector)
                 hosting_edb.modeler.create_trace(
                     path_list=center_line,
@@ -245,7 +302,7 @@ def __add_components(hosting_edb, merged_edb, components_dict, prefix):
         if origin_comp.type.lower() in ["resistor", "capacitor", "inductor"]:
             is_rlc = True
         try:
-            hosting_edb.components.create(
+            component = hosting_edb.components.create(
                 pins=pins,
                 component_name=f"{prefix}{ref_des}",
                 component_part_name=f"{prefix}{origin_comp.part_name}",
@@ -255,6 +312,11 @@ def __add_components(hosting_edb, merged_edb, components_dict, prefix):
                 l_value=origin_comp.rlc_values[1],
                 c_value=origin_comp.rlc_values[2],
             )
+            if component and origin_comp.solder_ball_height:
+                component.type = origin_comp.type
+                prop = component.core.component_property
+                prop.solder_ball_property = origin_comp.core.component_property.solder_ball_property
+                component.core.component_property = prop.clone()
         except Exception as e:
             hosting_edb.logger.warning(f"Failed to create component {ref_des} during merge: {e}")
 
@@ -266,8 +328,13 @@ def physical_merge(
     vector=(0.0, 0.0),
     prefix="merged_",
     show_progress: bool = True,
+    mapping: tuple[object, object] | None = None,
 ) -> bool:
     """Merge two EDBs together by copying the primitives from the merged_edb into the hosting_edb.
+
+    In an overlapping host stackup, the imported layers retain their relative elevations.
+    The tallest solder ball facing the interface sets the clearance between the layouts.
+    Host components count only if their XY bounds overlap the translated source layout bounds.
 
     Parameters
     ----------
@@ -284,6 +351,9 @@ def physical_merge(
         A prefix to add to the layer names of the merged primitives to avoid name clashes. Default is "merged_."
     show_progress : bool, optional
         If True, print progress to stdout during long operations (primitives/padstacks merging). Default is True.
+    mapping : tuple, optional
+        Pair ``(host_object, source_object)`` with an XY ``center`` or ``position`` in meters.
+        When given, the translation to align these points replaces ``vector``.
 
     Returns
     -------
@@ -298,6 +368,10 @@ def physical_merge(
         raise NotImplementedError(
             "Feature only available with gRPC EDB. Please initialize hosting_edb with grpc=True to use this function."
         )
+    if mapping is not None:
+        (host_x, host_y), (source_x, source_y) = map(_alignment_center, mapping)
+        vector = (host_x - source_x, host_y - source_y)
+
     start = time()
     # Loading merged EDB if path provided, otherwise using the provided EDB object
     if isinstance(merged_edb, str):
@@ -319,6 +393,7 @@ def physical_merge(
         prefix=prefix,
         on_top=on_top,
         grpc=grpc,
+        vector=vector,
     )
 
     # adding definitions
