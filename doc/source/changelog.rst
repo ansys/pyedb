@@ -9,6 +9,106 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`0.89.0 <https://github.com/ansys/pyedb/releases/tag/v0.89.0>`_ - December 03, 2026
+===================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Dotnet backend compatibilities with Configuration
+          - `#2599 <https://github.com/ansys/pyedb/pull/2599>`_
+
+        * - Auto mesh op
+          - `#2689 <https://github.com/ansys/pyedb/pull/2689>`_
+
+        * - Apply roughness and etching when adding gRPC stackup layers
+          - `#2692 <https://github.com/ansys/pyedb/pull/2692>`_
+
+        * - GRPC create_rectangle center_width_height with design variables
+          - `#2701 <https://github.com/ansys/pyedb/pull/2701>`_
+
+        * - Evaluate parametric points in grpc primitive plot
+          - `#2703 <https://github.com/ansys/pyedb/pull/2703>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump ruff from 0.17.3 to 0.17.5
+          - `#2672 <https://github.com/ansys/pyedb/pull/2672>`_
+
+        * - Bump prek from 0.5.9 to 0.5.10
+          - `#2673 <https://github.com/ansys/pyedb/pull/2673>`_
+
+        * - Bump pydantic from 2.14.2 to 2.14.3
+          - `#2674 <https://github.com/ansys/pyedb/pull/2674>`_
+
+        * - Bump jupyterlab from 4.6.5 to 4.6.6
+          - `#2675 <https://github.com/ansys/pyedb/pull/2675>`_
+
+        * - Bump ty from 0.0.95 to 0.0.104
+          - `#2676 <https://github.com/ansys/pyedb/pull/2676>`_
+
+        * - Bump prek from 0.5.10 to 0.5.11
+          - `#2684 <https://github.com/ansys/pyedb/pull/2684>`_
+
+        * - Bump ruff from 0.17.5 to 0.17.6
+          - `#2685 <https://github.com/ansys/pyedb/pull/2685>`_
+
+        * - Bump ty from 0.0.104 to 0.0.107
+          - `#2686 <https://github.com/ansys/pyedb/pull/2686>`_
+
+        * - Bump pydantic from 2.14.3 to 2.14.4
+          - `#2687 <https://github.com/ansys/pyedb/pull/2687>`_
+
+        * - Bump ansys-tools-common from 0.5.3 to 0.5.4
+          - `#2688 <https://github.com/ansys/pyedb/pull/2688>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.88.0
+          - `#2678 <https://github.com/ansys/pyedb/pull/2678>`_
+
+        * - Bump release 0.89.dev0
+          - `#2679 <https://github.com/ansys/pyedb/pull/2679>`_
+
+        * - Pre-commit automatic update
+          - `#2680 <https://github.com/ansys/pyedb/pull/2680>`_, `#2693 <https://github.com/ansys/pyedb/pull/2693>`_
+
+        * - Update python version support
+          - `#2690 <https://github.com/ansys/pyedb/pull/2690>`_
+
+        * - Freeze hook versions in the \`\`.pre-commit-config.yaml\`\` file
+          - `#2697 <https://github.com/ansys/pyedb/pull/2697>`_
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Compose EdbDatabaseSession in gRPC Edb instead of inheriting EdbInit
+          - `#2694 <https://github.com/ansys/pyedb/pull/2694>`_
+
+        * - Fall back to latest installed AEDT version when no stable version is found
+          - `#2699 <https://github.com/ansys/pyedb/pull/2699>`_
+
+
 `0.88.0 <https://github.com/ansys/pyedb/releases/tag/v0.88.0>`_ - November 23, 2026
 ===================================================================================
 

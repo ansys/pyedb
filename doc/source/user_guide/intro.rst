@@ -6,7 +6,7 @@ This tutorial walks you through creating a simple EDB from scratch using the pur
 
 Prerequisites
 -------------
-*   PyEDB library is installed (`pip install pyedb`).
+*   PyEDB library is installed (``pip install pyedb``).
 *   The ``ansys-edb-core`` service is installed and available (see :doc:`../installation`).
 
 Import and initialize
