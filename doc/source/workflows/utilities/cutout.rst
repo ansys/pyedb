@@ -86,7 +86,7 @@ Defaults are shown in **bold**; physical values are in **metres** unless a
      - Closed polygon ``[(x1,y1), …]`` overriding automatic extent.  **None**
    * - ``custom_extent_units``
      - ``str``
-     - Length unit for *custom_extent*.  **“mm”**
+     - Length unit for ``custom_extent``.  **“mm”**
    * - ``include_voids_in_extents``
      - ``bool``
      - Include voids ≥ 5 % of extent area while Building clip polygon.  **False**
@@ -101,13 +101,13 @@ Defaults are shown in **bold**; physical values are in **metres** unless a
      - Use PyAEDT-based clipping instead of native EDB API.  **True**
    * - ``smart\_cutout``
      - ``bool``
-     - Auto-enlarge *expansion_size* until every port has a reference.  **False**
+     - Auto-enlarge ``expansion_size`` until every port has a reference.  **False**
    * - ``expansion_factor``
      - ``float``
-     - If > 0, compute initial *expansion_size* from trace-width/dielectric.  **0**
+     - If > 0, compute initial ``expansion_size`` from trace-width/dielectric.  **0**
    * - ``maximum_iterations``
      - ``int``
-     - Max attempts for *smart_cutout* before giving up.  **10**
+     - Max attempts for ``smart_cutout`` before giving up.  **10**
    * - ``number_of_threads``
      - ``int``
      - Worker threads for polygon clipping and padstack cleaning.  **1**
