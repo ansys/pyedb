@@ -207,7 +207,7 @@ API reference index
 
 Examples
 --------
-Complete PCIe Gen-4 sign-off
+Complete PCIe 4th gen sign-off
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 .. code-block:: python
 
