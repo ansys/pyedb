@@ -63,7 +63,7 @@ Most method names and signatures are unchanged. Check the :doc:`api` documentati
 
 Handling Breaking Changes
 -------------------------
-If you encounter a method or property that existed in the `dotnet` API but is not yet implemented in the gRPC client,
+If you encounter a method or property that existed in the ``dotnet`` API but is not yet implemented in the gRPC client,
 you have two options:
 
 1.  **Check for Alternatives:** The new API might have a differently named method or a new, more efficient way to

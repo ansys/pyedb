@@ -3679,8 +3679,12 @@ class Edb:
         vector: tuple = (0.0, 0.0),
         prefix: str = "merged_",
         show_progress: bool = True,
+        mapping: tuple[object, object] | None = None,
     ):
         """Merge two EDBs together by copying the primitives from the merged_edb into the hosting_edb.
+
+        The tallest solder ball facing the interface sets the clearance between the layouts.
+        Host components count only if their XY bounds overlap the translated source layout bounds.
 
         Parameters
         ----------
@@ -3695,6 +3699,10 @@ class Edb:
             A prefix to add to the layer names of the merged primitives to avoid name clashes. Default is "merged_."
         show_progress : bool, optional
             If True, print progress to stdout during long operations (primitives/padstacks merging). Default is True.
+        mapping : tuple, optional
+            Pair ``(host_object, source_object)`` from the respective EDBs. Each must expose an XY
+            ``center`` or ``position`` in meters. When given, their centers are aligned by translation
+            instead of using ``vector``.
 
         Returns
         -------
@@ -3711,6 +3719,7 @@ class Edb:
             vector=vector,
             prefix=prefix,
             show_progress=show_progress,
+            mapping=mapping,
         )
 
     def copy_cell_from_edb(self, edb_path: Union[Path, str]):

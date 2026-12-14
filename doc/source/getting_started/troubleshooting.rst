@@ -25,8 +25,8 @@ The gPRC channel is in state TRANSIENT_FAILURE
     *   Check firewall settings that might be blocking gRPC communication.
 
 
-EDBError: Operation not permitted" or permission errors
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``EDBError: Operation not permitted`` or permission errors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 *   **Cause:** The client doesn't have permission to access the specified EDB directory.
 *   **Solution:** Check filesystem permissions on the EDB path, especially when running in Docker or on Linux servers.
