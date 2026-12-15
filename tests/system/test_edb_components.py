@@ -191,6 +191,15 @@ class TestClass(BaseTestClass):
         assert edb.components.delete("R1")
         edb.close(terminate_rpc_session=False)
 
+    def test_components_set_component_rlc_disable_capacitance(self):
+        """Capacitance is disabled when cap_value is None (issue #2728)."""
+        edb = self.edb_examples.get_si_verse()
+        assert edb.components.set_component_rlc("R1", res_value=33.0, cap_value=None)
+        comp = edb.components["R1"]
+        assert comp.res_value == 33.0
+        assert not comp.cap_value
+        edb.close(terminate_rpc_session=False)
+
     def test_components_set_model(self):
         """Assign component model."""
         edb = self.edb_examples.get_si_verse()

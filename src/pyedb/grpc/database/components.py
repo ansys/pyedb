@@ -1510,7 +1510,7 @@ class Components(object):
                 rlc.c_enabled = True
                 rlc.c = self._pedb._value_setter(cap_value)
             else:
-                rlc.CEnabled = False
+                rlc.c_enabled = False
             pin_pair = (from_pin.name, to_pin.name)
             component_property = component.component_property
             model = component_property.model
