@@ -923,6 +923,19 @@ class TestClass(BaseTestClass):
         assert result == []
         edb.close(terminate_rpc_session=False)
 
+    @pytest.mark.skipif(not config.use_grpc, reason="Not tested on DotNet.")
+    def test_grpc_assign_rlc_model_uses_actual_pin_names(self):
+        """assign_rlc_model binds the RLC to the real pin names (issue #2727)."""
+        edb = self.edb_examples.get_si_verse()
+        pins = edb.components.get_pin_from_component("U1", "1V0")
+        ref_pins = edb.components.get_pin_from_component("U1", "GND")
+        comp = edb.components.create([pins[0], ref_pins[0]], "test_pin_names")
+        comp.type = "Resistor"
+        assert comp.assign_rlc_model(res=33.0, ind=0.25e-9)
+        pin_names = list(comp.pins.keys())
+        assert comp.component_property.model.pin_pairs() == [(pin_names[0], pin_names[1])]
+        edb.close(terminate_rpc_session=False)
+
     def test_create_rlc_component(self):
         """Create RLC components from pins."""
         edb = self.edb_examples.get_si_verse()

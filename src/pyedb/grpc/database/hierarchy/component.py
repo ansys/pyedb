@@ -1467,7 +1467,7 @@ class Component(Group):
         res, ind, cap = Value(res), Value(ind), Value(cap)
         model = PinPairModel(self)
         pin_names = list(self.pins.keys())
-        for idx, i in enumerate(np.arange(len(pin_names) // 2)):
+        for idx in range(len(pin_names) // 2):
             rlc = CoreRlc(
                 r=res,
                 r_enabled=r_enabled,
@@ -1477,7 +1477,7 @@ class Component(Group):
                 c_enabled=c_enabled,
                 is_parallel=is_parallel,
             )
-            model.core.set_rlc(("1", "2"), rlc)
+            model.core.set_rlc((pin_names[2 * idx], pin_names[2 * idx + 1]), rlc)
         return self._set_model(model)
 
     def create_clearance_on_component(self, extra_soldermask_clearance=1e-4) -> bool:
