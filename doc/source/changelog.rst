@@ -9,6 +9,103 @@ This document contains the release notes for the project.
 
 .. towncrier release notes start
 
+`0.90.0 <https://github.com/ansys/pyedb/releases/tag/v0.90.0>`_ - December 15, 2026
+===================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Physical merge fix
+          - `#2723 <https://github.com/ansys/pyedb/pull/2723>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Issue 2728 fixed
+          - `#2729 <https://github.com/ansys/pyedb/pull/2729>`_
+
+        * - Issue 2727 fixed
+          - `#2730 <https://github.com/ansys/pyedb/pull/2730>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump shapely from 2.1.2 to 2.2.0
+          - `#2705 <https://github.com/ansys/pyedb/pull/2705>`_
+
+        * - Bump sphinx-design from 0.6.1 to 0.8.0
+          - `#2706 <https://github.com/ansys/pyedb/pull/2706>`_
+
+        * - Update ansys-sphinx-theme(autoapi) requirement from <1.10,>=1.0.0 to >=1.0.0,<1.13
+          - `#2707 <https://github.com/ansys/pyedb/pull/2707>`_
+
+        * - Bump astral-sh/setup-uv from 10.3.3 to 10.4.0
+          - `#2709 <https://github.com/ansys/pyedb/pull/2709>`_
+
+        * - Bump sphinx-autobuild from 2024.10.3 to 2025.8.25
+          - `#2710 <https://github.com/ansys/pyedb/pull/2710>`_
+
+        * - Bump scipy from 1.15.3 to 1.18.1
+          - `#2711 <https://github.com/ansys/pyedb/pull/2711>`_
+
+        * - Bump ansys-pythonnet from 3.1.0rc8 to 3.2.0rc1
+          - `#2712 <https://github.com/ansys/pyedb/pull/2712>`_
+
+        * - Bump astral-sh/setup-uv from 10.4.0 to 10.4.1
+          - `#2717 <https://github.com/ansys/pyedb/pull/2717>`_
+
+        * - Bump pandas from 3.1.1 to 3.1.2
+          - `#2718 <https://github.com/ansys/pyedb/pull/2718>`_
+
+        * - Bump ty from 0.0.108 to 1.2.0
+          - `#2719 <https://github.com/ansys/pyedb/pull/2719>`_
+
+        * - Bump typer from 0.29.2 to 0.29.3
+          - `#2720 <https://github.com/ansys/pyedb/pull/2720>`_
+
+        * - Bump prek from 0.5.12 to 0.6.0
+          - `#2721 <https://github.com/ansys/pyedb/pull/2721>`_
+
+        * - Bump jupyterlab from 4.6.6 to 4.6.7
+          - `#2722 <https://github.com/ansys/pyedb/pull/2722>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.89.0
+          - `#2704 <https://github.com/ansys/pyedb/pull/2704>`_
+
+        * - Update ci-release.yml
+          - `#2713 <https://github.com/ansys/pyedb/pull/2713>`_
+
+        * - Bump dev version
+          - `#2714 <https://github.com/ansys/pyedb/pull/2714>`_
+
+        * - Pre-commit automatic update
+          - `#2715 <https://github.com/ansys/pyedb/pull/2715>`_, `#2726 <https://github.com/ansys/pyedb/pull/2726>`_
+
+        * - Bump ansys precommit hooks
+          - `#2725 <https://github.com/ansys/pyedb/pull/2725>`_
+
+
 `0.89.0 <https://github.com/ansys/pyedb/releases/tag/v0.89.0>`_ - December 03, 2026
 ===================================================================================
 
