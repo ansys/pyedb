@@ -28,6 +28,9 @@ from ansys.edb.core.database import ProductIdType as CoreProductIdType
 from ansys.edb.core.utility.value import Value as CoreValue
 
 from pyedb.generic.general_methods import generate_unique_name
+from pyedb.grpc.database.simulation_setup.simulation_setup import SimulationSetup
+from pyedb.grpc.database.simulation_setup.siwave_cpa_simulation_settings import SIWaveCPASimulationSettings
+from pyedb.siwave_core.cpa import _check_siwave_cpa_requirements
 from pyedb.siwave_core.cpa.simulation_setup_data_model import SIwaveCpaSetup, Vrm
 from pyedb.siwave_core.product_properties import SIwaveProperties
 
@@ -792,7 +795,7 @@ class SolverOptions:
             )
 
 
-class SIWaveCPASimulationSetup:
+class SIWaveCPASimulationSetup(SimulationSetup):
     """
     Represents the setup configuration for SIwave CPA simulations.
 
@@ -805,30 +808,54 @@ class SIWaveCPASimulationSetup:
 
     def __init__(self, pedb, name=None, siwave_cpa_setup_class=None):
         """
-        Initializes the SIWaveCPASimulationSetup instance.
+        Initialize the SIwave CPA setup.
 
-        Args:
-            pedb: The database object representing the active cell.
-            name (str, optional): The name of the simulation setup.
-            siwave_cpa_setup_class (SIwaveCpaSetup, optional): An optional configuration object to initialize the setup.
+        Parameters
+        ----------
+        pedb : pyedb.grpc.edb.Edb
+            EDB design to configure.
+        name : str, optional
+            Setup name. The default is ``None``.
+        siwave_cpa_setup_class : SIwaveCpaSetup, optional
+            Configuration model to apply. The default is ``None``.
+
+        Raises
+        ------
+        RuntimeError
+            If the EDB release is earlier than 2027.1 or ansys-edb-core is older than 0.4.0.
         """
-        self._pedb = pedb
+        _check_siwave_cpa_requirements(pedb.version)
+        from ansys.edb.core.simulation_setup.siwave_cpa_simulation_setup import (
+            SIWaveCPASimulationSetup as CoreSIWaveCPASimulationSetup,
+        )
+
+        if isinstance(name, CoreSIWaveCPASimulationSetup):
+            core_setup = name
+            setup_name = core_setup.name
+        elif name is not None and not isinstance(name, str):
+            core_setup = CoreSIWaveCPASimulationSetup(name.msg)
+            setup_name = core_setup.name
+        else:
+            setup_name = name or getattr(siwave_cpa_setup_class, "name", None) or generate_unique_name("cpa_setup")
+            core_setup = CoreSIWaveCPASimulationSetup.create(pedb.active_cell, setup_name)
+
+        super().__init__(pedb, core_setup)
         self._channel_setup = ChannelSetup(pedb)
         self._solver_options = SolverOptions(pedb)
-        self.type = "cpa"
         if isinstance(siwave_cpa_setup_class, SIwaveCpaSetup):
             self._apply_cfg_object(siwave_cpa_setup_class)
         else:
             self.__init_values()
 
-        if (
-            not self._pedb.active_cell.get_product_property(
-                CoreProductIdType.SIWAVE,
-                SIwaveProperties.CPA_SIM_NAME,
+        if self.core.name != setup_name:
+            self.core.name = setup_name
+        stored_name = self._pedb.active_cell.get_product_property(
+            CoreProductIdType.SIWAVE, SIwaveProperties.CPA_SIM_NAME
+        ).value
+        if stored_name != setup_name:
+            self._pedb.active_cell.set_product_property(
+                CoreProductIdType.SIWAVE, SIwaveProperties.CPA_SIM_NAME, setup_name
             )
-            == name
-        ):
-            self._pedb.active_cell.set_product_property(CoreProductIdType.SIWAVE, SIwaveProperties.CPA_SIM_NAME, name)
 
     def __init_values(self):
         """
@@ -854,14 +881,8 @@ class SIWaveCPASimulationSetup:
         SIWaveCPASimulationSetup: A new instance of SIWaveCPASimulationSetup.
         """
         if not name:
-            if not siwave_cpa_setup_class:
-                name = generate_unique_name("cpa_setup")
-            else:
-                name = siwave_cpa_setup_class.name
-        cpa_setup = SIWaveCPASimulationSetup(edb, name=name, siwave_cpa_setup_class=siwave_cpa_setup_class)
-        if siwave_cpa_setup_class:
-            cpa_setup._apply_cfg_object(siwave_cpa_setup_class)
-        return cpa_setup
+            name = getattr(siwave_cpa_setup_class, "name", None) or generate_unique_name("cpa_setup")
+        return cls(edb, name=name, siwave_cpa_setup_class=siwave_cpa_setup_class)
 
     def _apply_cfg_object(self, siwave_cpa_setup_class):
         """
@@ -894,8 +915,25 @@ class SIWaveCPASimulationSetup:
         ).value
 
     @name.setter
-    def name(self, value):
+    def name(self, value: str):
+        self.core.name = value
         self._pedb.active_cell.set_product_property(CoreProductIdType.SIWAVE, SIwaveProperties.CPA_SIM_NAME, value)
+
+    @property
+    def settings(self) -> SIWaveCPASimulationSettings:
+        """Return the CPA simulation settings and their nested setting groups.
+
+        Returns
+        -------
+        SIWaveCPASimulationSettings
+            Aggregate CPA settings wrapper.
+        """
+        return SIWaveCPASimulationSettings(self._pedb, self.core.settings)
+
+    @property
+    def setup_type(self) -> str:
+        """Return the public simulation setup type."""
+        return "siwave_cpa"
 
     @property
     def mode(self):
@@ -914,7 +952,7 @@ class SIWaveCPASimulationSetup:
         return "no_channel"
 
     @mode.setter
-    def mode(self, value):
+    def mode(self, value: str):
         if value == "channel":
             self._pedb.active_cell.set_product_property(
                 CoreProductIdType.SIWAVE, SIwaveProperties.CPA_CHANNEL_SETUP, "1"

@@ -22,13 +22,40 @@
 
 """Tests related to Edb simulation setups (HFSS, SIWave, RaptorX, Q3D)."""
 
+from importlib.metadata import PackageNotFoundError, version
+
+from packaging.version import Version
 import pytest
 
 from pyedb.generic.general_methods import is_linux
+from pyedb.grpc.database.simulation_setup import (
+    ChannelSetup,
+    SIWaveCPAAdvancedSettings,
+    SIWaveCPAChannelComponentSettings,
+    SIWaveCPADieConfigSettings,
+    SIWaveCPAExternalEnvSettings,
+    SIWaveCPAHotSpotComponentSettings,
+    SIWaveCPANetSettings,
+    SIWaveCPAQ3DSettings,
+    SIWaveCPASettings,
+    SIWaveCPASimulationSettings,
+    SIWaveCPASimulationSetup,
+    SIWaveCPAUnconnectedDiePinSettings,
+    SIWaveCPAVRMSettings,
+    SolverOptions,
+)
 from tests.conftest import config
 from tests.system.base_test_class import BaseTestClass
 
 pytestmark = [pytest.mark.system, pytest.mark.grpc]
+
+
+def _siwave_cpa_core_supported() -> bool:
+    """Return whether the installed EDB core provides the CPA settings API."""
+    try:
+        return Version(version("ansys-edb-core")) >= Version("0.4.0")
+    except PackageNotFoundError:
+        return False
 
 
 @pytest.mark.usefixtures("close_rpc_session")
@@ -887,15 +914,41 @@ class TestClass(BaseTestClass):
         edbapp.close(terminate_rpc_session=False)
 
     @pytest.mark.skipif(not config.use_grpc, reason="DotNet skipping")
+    @pytest.mark.skipif(float(config.version) < 2027.1, reason="SIwave CPA requires Ansys 2027.1 or later.")
+    @pytest.mark.skipif(not _siwave_cpa_core_supported(), reason="SIwave CPA requires ansys-edb-core>=0.4.0.")
     def test_create_siwave_cpa_setup_creates_and_stores(self):
-        """create_siwave_cpa_setup creates a CPA setup and stores it internally."""
+        """Create a CPA setup and configure its channel and solver options."""
         edbapp = self.edb_examples.create_empty_edb()
         setup = edbapp.simulation_setups.create_siwave_cpa_setup(name="my_cpa_setup")
         assert setup is not None
+        assert isinstance(setup, SIWaveCPASimulationSetup)
+        assert isinstance(setup.settings, SIWaveCPASimulationSettings)
+        assert isinstance(setup.settings.advanced_settings, SIWaveCPAAdvancedSettings)
+        assert isinstance(setup.settings.channel_component_settings, SIWaveCPAChannelComponentSettings)
+        assert isinstance(setup.settings.die_config_settings, SIWaveCPADieConfigSettings)
+        assert isinstance(setup.settings.external_env_settings, SIWaveCPAExternalEnvSettings)
+        assert isinstance(setup.settings.hot_spot_component_settings, SIWaveCPAHotSpotComponentSettings)
+        assert isinstance(setup.settings.net_settings, SIWaveCPANetSettings)
+        assert isinstance(setup.settings.q3d_settings, SIWaveCPAQ3DSettings)
+        assert isinstance(setup.settings.settings, SIWaveCPASettings)
+        assert isinstance(setup.settings.unconnected_die_pin_settings, SIWaveCPAUnconnectedDiePinSettings)
+        assert isinstance(setup.settings.vrm_settings, SIWaveCPAVRMSettings)
+        setup.settings.enabled = True
+        assert setup.settings.enabled
+        assert isinstance(setup.channel_setup, ChannelSetup)
+        assert isinstance(setup.solver_options, SolverOptions)
+        setup.mode = "no_channel"
+        assert setup.mode == "no_channel"
+        setup.nets_to_process = ["VDD"]
+        assert setup.nets_to_process == ["VDD"]
+        setup.solver_options.extraction_mode = "si"
+        assert setup.solver_options.extraction_mode == "si"
         assert "my_cpa_setup" in edbapp.simulation_setups._siwave_cpa_setup
         edbapp.close(terminate_rpc_session=False)
 
     @pytest.mark.skipif(not config.use_grpc, reason="DotNet skipping")
+    @pytest.mark.skipif(float(config.version) < 2027.1, reason="SIwave CPA requires Ansys 2027.1 or later.")
+    @pytest.mark.skipif(not _siwave_cpa_core_supported(), reason="SIwave CPA requires ansys-edb-core>=0.4.0.")
     def test_create_siwave_cpa_setup_duplicate_returns_existing(self):
         """create_siwave_cpa_setup returns the existing setup if called with the same name."""
         edbapp = self.edb_examples.create_empty_edb()

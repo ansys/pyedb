@@ -19,3 +19,45 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
+
+"""Simulation setup classes for the gRPC backend."""
+
+from pyedb.grpc.database.simulation_setup.siwave_cpa_advanced_settings import SIWaveCPAAdvancedSettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_channel_component_settings import (
+    SIWaveCPAChannelComponentSettings,
+)
+from pyedb.grpc.database.simulation_setup.siwave_cpa_die_config_settings import SIWaveCPADieConfigSettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_external_env_settings import SIWaveCPAExternalEnvSettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_hot_spot_component_settings import (
+    SIWaveCPAHotSpotComponentSettings,
+)
+from pyedb.grpc.database.simulation_setup.siwave_cpa_net_settings import SIWaveCPANetSettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_q3d_settings import SIWaveCPAQ3DSettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_settings import SIWaveCPASettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_simulation_settings import SIWaveCPASimulationSettings
+from pyedb.grpc.database.simulation_setup.siwave_cpa_simulation_setup import (
+    ChannelSetup,
+    SIWaveCPASimulationSetup,
+    SolverOptions,
+)
+from pyedb.grpc.database.simulation_setup.siwave_cpa_unconnected_die_pin_settings import (
+    SIWaveCPAUnconnectedDiePinSettings,
+)
+from pyedb.grpc.database.simulation_setup.siwave_cpa_vrm_settings import SIWaveCPAVRMSettings
+
+__all__ = [
+    "ChannelSetup",
+    "SIWaveCPAAdvancedSettings",
+    "SIWaveCPAChannelComponentSettings",
+    "SIWaveCPADieConfigSettings",
+    "SIWaveCPAExternalEnvSettings",
+    "SIWaveCPAHotSpotComponentSettings",
+    "SIWaveCPANetSettings",
+    "SIWaveCPAQ3DSettings",
+    "SIWaveCPASettings",
+    "SIWaveCPASimulationSetup",
+    "SIWaveCPASimulationSettings",
+    "SIWaveCPAUnconnectedDiePinSettings",
+    "SIWaveCPAVRMSettings",
+    "SolverOptions",
+]

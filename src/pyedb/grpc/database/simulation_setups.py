@@ -179,19 +179,17 @@ class SimulationSetups:
         List[:class:`SIWaveCPASimulationSetup <pyedb.grpc.database.simulation_setup.
         siwave_cpa_simulation_setup.SIWaveCPASimulationSetup>`]
         """
-        # cpa setup is not a real simulation setup type in EDB.
-        # It is created through product interface (ProductProperty).
-        # THe setup is unique per design, and is created when imported inside SIwave,
-        # THe setup does not reside itself inside simulation setups collection.
-
-        # check if cpa name exists
         cpa_setup_name = self._pedb.active_cell.get_product_property(
             CoreProductIdType.SIWAVE, SIwaveProperties.CPA_SIM_NAME
         ).value
-        if cpa_setup_name:
-            if cpa_setup_name not in self._siwave_cpa_setup:
-                # instantiate the cpa setup
-                self._siwave_cpa_setup[cpa_setup_name] = SIWaveCPASimulationSetup(self._pedb, cpa_setup_name)
+        for setup in self._raw_simulation_setups():
+            setup_type = setup.type.name.lower() if setup.type else ""
+            if (
+                setup_type in {"si_wave_cpa", "siwave_cpa"} or setup.name == cpa_setup_name
+            ) and setup.name not in self._siwave_cpa_setup:
+                self._siwave_cpa_setup[setup.name] = SIWaveCPASimulationSetup(self._pedb, setup)
+        if cpa_setup_name and cpa_setup_name not in self._siwave_cpa_setup:
+            self._siwave_cpa_setup[cpa_setup_name] = SIWaveCPASimulationSetup(self._pedb, cpa_setup_name)
         return self._siwave_cpa_setup
 
     @property
@@ -522,6 +520,11 @@ class SimulationSetups:
         -------
         SIWaveCPASimulationSetup
             Created setup object.
+
+        Raises
+        ------
+        RuntimeError
+            If the EDB release is earlier than 2027.1 or ansys-edb-core is older than 0.4.0.
         """
         if not name:
             name = generate_unique_name("siwave_cpa_setup")
@@ -529,7 +532,7 @@ class SimulationSetups:
             self._pedb.logger.error(f"SIWave CPA simulation setup {name} already defined.")
             return self.siwave_cpa[name]
 
-        # Create the CPA setup through product property interface
+        # CPA setups use the core simulation setup API available in EDB 2027.1+.
         setup = SIWaveCPASimulationSetup.create(self._pedb, name, siwave_cpa_config)
         for k, v in kwargs.items():
             setattr(setup, k, v)

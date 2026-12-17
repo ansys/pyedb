@@ -1249,6 +1249,25 @@ class EdbSiwave(object):
         return SiwaveScanConfig(self._pedb, scan_type)
 
     def add_cpa_analysis(self, name=None, siwave_cpa_setup_class=None):
+        """Create a SIwave CPA setup for the active design.
+
+        Parameters
+        ----------
+        name : str, optional
+            Setup name. The default is ``None``, in which case a unique name is generated.
+        siwave_cpa_setup_class : SIwaveCpaSetup, optional
+            Configuration model to apply. The default is ``None``.
+
+        Returns
+        -------
+        SIWaveCPASimulationSetup
+            Created CPA setup.
+
+        Raises
+        ------
+        RuntimeError
+            If the EDB release is earlier than 2027.1 or ansys-edb-core is older than 0.4.0.
+        """
         if not name:
             from pyedb.generic.general_methods import generate_unique_name
 
