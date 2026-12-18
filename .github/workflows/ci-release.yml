@@ -110,7 +110,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '0'
     steps:
@@ -172,7 +172,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '1'
     steps:
@@ -372,7 +372,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '0'
     steps:
@@ -446,7 +446,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '1'
     steps:
@@ -609,7 +609,7 @@ jobs:
     needs: [smoke-tests]
     runs-on: [ Linux, self-hosted, pyedb ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
