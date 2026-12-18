@@ -29,7 +29,7 @@ from pyedb.generic.grpc_warnings import DOTNET_USAGE_WARNING, GRPC_NOT_SUPPORTED
 from pyedb.generic.settings import settings
 from pyedb.misc.decorators import deprecate_argument_name
 
-DEFAULT_GRPC_VERSION = 2026.1
+DEFAULT_GRPC_VERSION = 2027.1
 GRPC_DEFAULT_MESSAGE = "gRPC mode enabled."
 
 if TYPE_CHECKING:
