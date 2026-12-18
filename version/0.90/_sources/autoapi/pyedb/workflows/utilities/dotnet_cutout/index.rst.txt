@@ -1,0 +1,80 @@
+
+
+
+
+
+
+The ``dotnet_cutout.py`` module
+===============================
+
+.. py:module:: pyedb.workflows.utilities.dotnet_cutout
+
+
+Summary
+-------
+
+
+
+
+
+
+
+
+
+
+.. py:currentmodule:: dotnet_cutout
+.. tab-set::
+
+
+
+
+    .. tab-item:: Classes
+
+        .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+
+          * - :py:obj:`~pyedb.workflows.utilities.dotnet_cutout.DotNetCutout`
+            - Create a clipped (cut-out) EDB cell from an existing layout.
+
+
+
+
+
+
+
+
+
+
+
+
+.. toctree::
+   :titlesonly:
+   :maxdepth: 1
+   :hidden:
+
+    <span class="nf nf-cod-symbol_class"></span> DotNetCutout</autoapi/pyedb/workflows/utilities/dotnet_cutout/DotNetCutout>
+
+
+
+
+
+
+
+
+
+Description
+-----------
+
+DotNet implementation of the EDB cutout utility (legacy backend).
+
+..
+    !! processed by numpydoc !!
+
+
+
+
+
+
+
