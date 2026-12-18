@@ -1,12 +1,12 @@
 version = 1
 revision = 5
-requires-python = ">=3.10, <4"
+requires-python = ">=3.12, <4"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
-    "python_full_version == '3.14.*' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and sys_platform == 'emscripten'",
-    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
     "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
     "python_full_version == '3.14.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version < '3.14' and sys_platform == 'emscripten'",
@@ -18,12 +18,12 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P1W"
 
 [options.exclude-newer-package]
+ansys-api-edb = false
+ansys-edb-core = false
 ansys-pythonnet = false
 ansys-sphinx-theme = false
 ansys-tools-common = false
-certifi = false
 grpcio = false
-prek = false
 
 [[package]]
 name = "accessible-pygments"
@@ -66,20 +66,20 @@ wheels = [
 
 [[package]]
 name = "ansys-api-edb"
-version = "0.3.2"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6c/f6/2ea2788687e69db378e47bcf477469caed509d1485a324b253e31074a969/ansys_api_edb-0.3.2.tar.gz", hash = "sha256:28d0f0d07fcbdae78ba2c9eddfe87951f85a091f168552b98c738f9018c8a4aa", size = 44527, upload-time = "2026-06-09T21:03:00.669Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/56/fe0aaaca25ab0102564462263e58fdeb83921ecd494c27de1410d9651935/ansys_api_edb-0.4.0.tar.gz", hash = "sha256:b233bb0bd22fb7704b8d66cbd1d579dcaf1b5f9e4499020436ca84ae509a359a", size = 46428, upload-time = "2026-12-14T21:02:21.5Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/ee/3f0df4ab2a16f62479c318707ba9bc8a82968b8ea0a2aaeb3991b180aecf/ansys_api_edb-0.3.2-py3-none-any.whl", hash = "sha256:c9ee598781fd0dc074c404351d827031496e06d3d93ed5a68a28720218932a71", size = 716468, upload-time = "2026-06-09T21:02:59.017Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/2b/0bb0bfee896c0303732f0756fe4a73f9c4674ec240c60ea25a8c6155b593/ansys_api_edb-0.4.0-py3-none-any.whl", hash = "sha256:458af69dd5f2c4d4ecbf63a007af9bf8a2f44eb9a93a20edd7e14dbd918eae09", size = 741837, upload-time = "2026-12-14T21:02:20.226Z" },
 ]
 
 [[package]]
 name = "ansys-edb-core"
-version = "0.3.3"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ansys-api-edb" },
@@ -87,9 +87,9 @@ dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f0/35/512d053e53bb11af8c1e3741c60e03c88288c7e45bd75fa44ff89ca5ed8c/ansys_edb_core-0.3.3.tar.gz", hash = "sha256:ad7eab6b2134b78370a71f2c9a17a9faae562a6e0e8bb6279c8a93523fec04a6", size = 174935, upload-time = "2026-06-24T21:50:50.669Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/14/54ea959c37577d6c2ebf5fec891561b115c55ddde06213b2adf9defdd467/ansys_edb_core-0.4.0.tar.gz", hash = "sha256:3f729373ee1f9c3dfa69e05f095705adf7f5215c90c88ed3b2623205f9726373", size = 189576, upload-time = "2026-12-14T23:47:38.928Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/5b/e3be9731ae0a973956091e65570783236268e2f8b0f1eb71725001129a32/ansys_edb_core-0.3.3-py3-none-any.whl", hash = "sha256:992602e86ec6528d0514614cb5411b4d48496285eee80127959a7f84a0d2fa5b", size = 241977, upload-time = "2026-06-24T21:50:48.518Z" },
+    { url = "https://files.pythonhosted.org/packages/90/c3/96ab7760e4294fbe82b83f0827c265e5a8079896fedffa5de2330eb1e94c/ansys_edb_core-0.4.0-py3-none-any.whl", hash = "sha256:4708c61a114a91699b5160bdb33a69b93db48360d99455a3990b492ba05ae192", size = 345822, upload-time = "2026-12-14T23:47:37.349Z" },
 ]
 
 [[package]]
