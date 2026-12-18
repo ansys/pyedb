@@ -648,7 +648,7 @@ class Edb:
         for t in terminals:
             if t.is_circuit_port:
                 ports[t.name] = CircuitPort(self, t.core)
-            if isinstance(t, BundleTerminal):
+            elif isinstance(t, BundleTerminal):
                 bundle_ter = BundleTerminal(self, t.core)
                 ports[bundle_ter.name] = bundle_ter
             elif isinstance(t, PadstackInstanceTerminal):
