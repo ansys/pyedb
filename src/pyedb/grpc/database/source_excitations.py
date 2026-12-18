@@ -734,7 +734,8 @@ class SourceExcitation(SourceExcitationInternal):
         Returns
         -------
         :class:`GapPort <pyedb.grpc.database.ports.ports.GapPort>` or
-        :class:`WavePort <pyedb.grpc.database.ports.ports.WavePort>`
+        :class:`WavePort <pyedb.grpc.database.ports.ports.WavePort>` or
+        :class:`CircuitPort <pyedb.grpc.database.ports.ports.CircuitPort>`
             Created port object.
 
         Examples
