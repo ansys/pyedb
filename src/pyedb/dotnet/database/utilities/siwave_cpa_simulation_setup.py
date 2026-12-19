@@ -20,9 +20,11 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+"""SIwave CPA setup classes for the legacy DotNet backend."""
+
 from __future__ import annotations
 
-import pyedb.siwave_core.cpa.simulation_setup_data_model
+from pyedb.siwave_core.cpa import _check_siwave_cpa_requirements
 from pyedb.siwave_core.cpa.simulation_setup_data_model import SIwaveCpaSetup, Vrm
 from pyedb.siwave_core.product_properties import SIwaveProperties
 
@@ -40,6 +42,7 @@ class ChannelSetup:
     """
 
     def __init__(self, pedb, cfg_channel_setup=None):
+        """Initialize channel setup properties for an EDB design."""
         self._pedb = pedb
         self.__init_values()
         if cfg_channel_setup:
@@ -58,6 +61,7 @@ class ChannelSetup:
 
     @property
     def die_name(self):
+        """Return the die name stored in the EDB design."""
         return self._pedb.active_cell.GetProductProperty(
             self._pedb._edb.ProductId.SIWave, SIwaveProperties.CPA_CHANNEL_DIE_NAME
         )[1]
@@ -94,11 +98,11 @@ class ChannelSetup:
     def pin_grouping_mode(self, value):
         mapping = {"perpin": -1, "ploc": 0, "usediepingroups": 1}
         if isinstance(value, str):
-            if not value in mapping:
-                raise f"value {value} not supported, must be {list(mapping.keys())}"
+            if value not in mapping:
+                raise ValueError(f"value {value} not supported, must be {list(mapping.keys())}")
             value = mapping[value]
-        if not value in [-1, 0, 1]:
-            raise f"wrong value {value}"
+        if value not in [-1, 0, 1]:
+            raise ValueError(f"wrong value {value}")
         self._pedb.active_cell.SetProductProperty(
             self._pedb._edb.ProductId.SIWave,
             SIwaveProperties.CPA_CHANNEL_PIN_GROUPING_MODE,
@@ -118,6 +122,8 @@ class ChannelSetup:
             self._pedb._edb.ProductId.SIWave, SIwaveProperties.CPA_CHANNEL_COMPONENT_EXPOSURE_CONFIG
         )[-1]
         cmp_dict = {}
+        if not cmp_exposure:
+            return cmp_dict
         for comp in cmp_exposure.split("*"):
             _comp = comp.split(":")
             cmp_dict[_comp[0]] = bool(_comp[1])
@@ -126,7 +132,7 @@ class ChannelSetup:
     @channel_component_exposure.setter
     def channel_component_exposure(self, value):
         if not isinstance(value, dict):
-            raise "Channel component exposure input must be a dictionary."
+            raise TypeError("Channel component exposure input must be a dictionary.")
         channel_comp_exposure = ""
         for comp, enabled in value.items():
             if channel_comp_exposure:
@@ -151,6 +157,8 @@ class ChannelSetup:
             self._pedb._edb.ProductId.SIWave, SIwaveProperties.CPA_CHANNEL_VRM_SETUP
         )[-1]
         vrm_list = []
+        if not vrm:
+            return vrm_list
         for _vrm in vrm.split("*"):
             vrm_obj = Vrm()
             _vrm_values = _vrm.split(":")
@@ -168,10 +176,10 @@ class ChannelSetup:
     @vrm.setter
     def vrm(self, value):
         if not isinstance(value, list):
-            raise "vrm setter must have list as input."
+            raise TypeError("vrm setter must have list as input.")
         vrm_str = ""
         for vrm in value:
-            if isinstance(vrm, pyedb.siwave_core.cpa.simulation_setup_data_model.Vrm):
+            if isinstance(vrm, Vrm):
                 if vrm_str:
                     vrm_str += "*"
                 vrm_str += vrm.name
@@ -220,6 +228,7 @@ class SolverOptions:
     """
 
     def __init__(self, pedb, cfg_solver_options=None):
+        """Initialize solver options for an EDB design."""
         self._pedb = pedb
         self.__init_values()
         if cfg_solver_options:
@@ -389,7 +398,7 @@ class SolverOptions:
                 self._pedb._edb.ProductId.SIWave, SIwaveProperties.CPA_COMPUTE_DC_PARAMS, "1"
             )
         else:
-            self._pedb.active_cell.GetProductProperty(
+            self._pedb.active_cell.SetProductProperty(
                 self._pedb._edb.ProductId.SIWave, SIwaveProperties.CPA_COMPUTE_DC_PARAMS, "0"
             )
 
@@ -728,6 +737,23 @@ class SIWaveCPASimulationSetup:
     """
 
     def __init__(self, pedb, name=None, siwave_cpa_setup_class=None):
+        """Initialize an SIwave CPA setup.
+
+        Parameters
+        ----------
+        pedb : pyedb.dotnet.edb.Edb
+            EDB design to configure.
+        name : str, optional
+            Setup name. The default is ``None``.
+        siwave_cpa_setup_class : SIwaveCpaSetup, optional
+            Configuration model to apply. The default is ``None``.
+
+        Raises
+        ------
+        RuntimeError
+            If the EDB release is earlier than 2027.1 or ansys-edb-core is older than 0.4.0.
+        """
+        _check_siwave_cpa_requirements(pedb.version)
         self._pedb = pedb
         self._channel_setup = ChannelSetup(pedb)
         self._solver_options = SolverOptions(pedb)
@@ -930,6 +956,8 @@ class SIWaveCPASimulationSetup:
         nets = self._pedb.active_cell.GetProductProperty(
             self._pedb._edb.ProductId.SIWave, SIwaveProperties.CPA_NETS_TO_PROCESS
         )[-1]
+        if not nets:
+            return []
         return nets.split("*")
 
     @nets_to_process.setter

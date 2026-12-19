@@ -28,7 +28,7 @@ dependencies = [
     "numpy>=1.20.0,<3",
     "pydantic>=2.6.4,<2.15",
     "toml>=0.10.2",
-    "ansys-edb-core>=0.3.3",
+    "ansys-edb-core>=0.4.0",
     "psutil",
     "defusedxml>=0.7,<8.0",
 ]

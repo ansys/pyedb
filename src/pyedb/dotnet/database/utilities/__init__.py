@@ -22,4 +22,10 @@
 
 from pathlib import Path
 
+from pyedb.dotnet.database.utilities.siwave_cpa_simulation_setup import (
+    ChannelSetup,
+    SIWaveCPASimulationSetup,
+    SolverOptions,
+)
+
 workdir = Path(__file__).parent
