@@ -150,11 +150,12 @@ try:  # work around a number formatting bug in the EDB API for non-English local
 
     edb_initialized = True
 
-except (ImportError, RuntimeError):  # pragma: no cover
+except (ImportError, RuntimeError) as error:  # pragma: no cover
     if is_windows:
         warnings.warn(
             "The clr is missing. Please ensure that you have installed the required dependencies. "
-            "They can be installed using 'pip install pyedb[dotnet]'."
+            "They can be installed using 'pip install pyedb[dotnet]'. "
+            f"Initialization error: {error}"
         )
         edb_initialized = False
     _clr = None
