@@ -10,8 +10,10 @@ readme = "README.md"
 requires-python = ">=3.12,<4"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{name = "ANSYS, Inc.", email = "pyansys.core@ansys.com"}]
-maintainers = [{name = "PyEDB developers", email = "simon.vandenbrouck@ansys.com"}]
+authors = [{ name = "ANSYS, Inc.", email = "pyansys.core@ansys.com" }]
+maintainers = [
+    { name = "PyEDB developers", email = "simon.vandenbrouck@ansys.com" },
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
@@ -20,7 +22,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15"
+    "Programming Language :: Python :: 3.15",
 ]
 
 dependencies = [
@@ -28,7 +30,7 @@ dependencies = [
     "numpy>=1.20.0,<3",
     "pydantic>=2.6.4,<2.15",
     "toml>=0.10.2",
-    "ansys-edb-core>=0.3.3",
+    "ansys-edb-core>=0.4.0",
     "psutil",
     "defusedxml>=0.7,<8.0",
 ]
@@ -39,19 +41,9 @@ dotnet = [
     "cffi>=1.16.0,<2.2; platform_system=='Linux'",
     "pywin32>=304;platform_system=='Windows'",
 ]
-geometry = [
-    "shapely",
-    "ezdxf>=1.4.2",
-    "Rtree>=1.2.0",
-    "scipy>=1.13,<2.0"
-]
-graphics = [
-    "matplotlib>=3.5.0"
-]
-analysis = [
-    "pandas>=1.1.0",
-    "scikit-rf"
-]
+geometry = ["shapely", "ezdxf>=1.4.2", "Rtree>=1.2.0", "scipy>=1.13,<2.0"]
+graphics = ["matplotlib>=3.5.0"]
+analysis = ["pandas>=1.1.0", "scikit-rf"]
 all = [
     "ezdxf>=1.4.2",
     "scipy>=1.13,<2.0",
@@ -90,11 +82,7 @@ doc = [
     "sphinx-gallery>=0.14.0,<0.23",
     "sphinx_design>=0.4.0,<0.9",
 ]
-quality = [
-  "prek",
-  "ruff",
-  "ty",
-]
+quality = ["prek", "ruff", "ty"]
 tests = [
     "mock>=5.1.0,<5.3",
     "pytest>=7.4.0,<9.3",
@@ -246,7 +234,7 @@ ignore = [
     "TD006", # invalid-todo-capitalization
 
     # "W" - pycodestyle, see https://docs.astral.sh/ruff/rules/#pycodestyle-e-w
-    "W605" # invalid-escape-sequence
+    "W605", # invalid-escape-sequence
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -277,9 +265,7 @@ show_missing = true
 [tool.pytest.ini_options]
 minversion = "7.1"
 xfail_strict = false
-filterwarnings = [
-    "ignore::DeprecationWarning"
-]
+filterwarnings = ["ignore::DeprecationWarning"]
 markers = [
     "legacy: mark test as related to the legacy API.",
     "grpc: mark test as related to the gRPC API.",
@@ -287,29 +273,29 @@ markers = [
     "integration: mark test as an integration test.",
     "system: mark test as a system test.",
     "slow: mark test as slow.",
-    "no_licence: mark test that do not need a licence."
+    "no_licence: mark test that do not need a licence.",
 ]
 testpaths = "tests"
 #addopts = "-ra --cov=src/pyedb --cov-report html:.cov/html --cov-report xml:.cov/xml --cov-report term -vv"
 
 [tool.numpydoc_validation]
 checks = [
-    "GL06",  # Found unknown section
-    "GL07",  # Sections are in the wrong order.
-    "GL08",  # The object does not have a docstring
-    "GL09",  # Deprecation warning should precede extended summary
-    "GL10",  # reST directives {directives} must be followed by two colons
+    "GL06", # Found unknown section
+    "GL07", # Sections are in the wrong order.
+    "GL08", # The object does not have a docstring
+    "GL09", # Deprecation warning should precede extended summary
+    "GL10", # reST directives {directives} must be followed by two colons
     # Return
     "RT04", # Return value description should start with a capital letter"
     "RT05", # Return value description should finish with "."
     # Summary
-    "SS01",  # No summary found
-    "SS02",  # Summary does not start with a capital letter
-    "SS03",  # Summary does not end with a period
-    "SS04",  # Summary contains heading whitespaces
-    "SS05",  # Summary must start with infinitive verb, not third person
+    "SS01", # No summary found
+    "SS02", # Summary does not start with a capital letter
+    "SS03", # Summary does not end with a period
+    "SS04", # Summary contains heading whitespaces
+    "SS05", # Summary must start with infinitive verb, not third person
     # Parameters
-    "PR10",  # Parameter "{param_name}" requires a space before the colon
+    "PR10", # Parameter "{param_name}" requires a space before the colon
     # separating the parameter name and type"
 ]
 
