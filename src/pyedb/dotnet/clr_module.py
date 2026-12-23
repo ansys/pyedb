@@ -149,9 +149,7 @@ try:  # work around a number formatting bug in the EDB API for non-English local
     edb_initialized = True
 
 except (ImportError, RuntimeError) as error:  # pragma: no cover
-    raise RuntimeError(
-        f"Dotnet initialization error: {error}"
-    )
+    raise RuntimeError(f"Dotnet initialization error: {error}")
 
 
 if "win32com" in modules:
