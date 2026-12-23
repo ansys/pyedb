@@ -126,9 +126,9 @@ if is_linux:  # pragma: no cover
             )
             os.environ["DOTNET_ROOT"] = dotnet_root.as_posix()
             is_clr = True
-        except ImportError:
-            msg = "pythonnet not installed. PyEDB can only work in gRPC (client) mode."
-            warnings.warn(msg)
+        except ImportError as error:
+            msg = f"pythonnet not installed ({error}). PyEDB can only work in gRPC (client) mode."
+            raise ImportError(msg)
 else:
     try:
         from pythonnet import load
@@ -141,27 +141,15 @@ else:
 
 try:  # work around a number formatting bug in the EDB API for non-English locales
     # described in #1980
-    import clr as _clr  # isort:skip
     from System.Globalization import CultureInfo as _CultureInfo
 
     _CultureInfo.DefaultThreadCurrentCulture = _CultureInfo.InvariantCulture
-    from System import Array, Convert, Double, String, Tuple
-    from System.Collections.Generic import Dictionary, List
+    edb_initialized = True
 
 except (ImportError, RuntimeError) as error:  # pragma: no cover
     raise RuntimeError(
-        "Failed to initialize the CLR. Please ensure that you have installed the required dependencies. "
-        "They can be installed using 'pip install pyedb[dotnet]'. "
-        f"Initialization error: {error}"
+        f"Dotnet initialization error: {error}"
     )
-    _clr = None
-    String = None
-    Double = None
-    Convert = None
-    List = None
-    Tuple = None
-    Dictionary = None
-    Array = None
 
 
 if "win32com" in modules:
