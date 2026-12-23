@@ -470,7 +470,7 @@ def test_anstranslator_basic(runner, tmp_path):
     input_file.write_text("gds content", encoding="utf-8")
 
     with patch.object(_subprocess, "run", return_value=_make_subprocess_result()) as mock_run:
-        result = runner.invoke(app, ["anstranslator", str(input_file), "--version", "2026.1"])
+        result = runner.invoke(app, ["anstranslator", str(input_file), "--version", "2027.1"])
 
     assert result.exit_code == 0
     mock_run.assert_called_once()

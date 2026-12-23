@@ -81,11 +81,13 @@ if is_linux:  # pragma: no cover
             load(runtime)
             os.environ["DOTNET_ROOT"] = runtime.dotnet_root.as_posix()
             is_clr = True
-        except Exception:
+        except Exception as error:
             warnings.warn(
                 ".NET is not found. PyEDB can only work in gRPC (client) mode. For more information, see "
                 "https://aedt.docs.pyansys.com/version/stable/release_1_0.html#dotnet-changes-in-linux"
             )
+            raise RuntimeError(".NET is not found. PyEDB can only work in gRPC (client) mode.") from error
+
     # Use specified .NET root folder
     else:
         dotnet_root = Path(os.environ["DOTNET_ROOT"])
@@ -126,9 +128,9 @@ if is_linux:  # pragma: no cover
             )
             os.environ["DOTNET_ROOT"] = dotnet_root.as_posix()
             is_clr = True
-        except ImportError:
-            msg = "pythonnet not installed. PyEDB can only work in gRPC (client) mode."
-            warnings.warn(msg)
+        except ImportError as error:
+            msg = f"pythonnet not installed ({error}). PyEDB can only work in gRPC (client) mode."
+            raise ImportError(msg)
 else:
     try:
         from pythonnet import load
@@ -141,7 +143,6 @@ else:
 
 try:  # work around a number formatting bug in the EDB API for non-English locales
     # described in #1980
-    import clr as _clr  # isort:skip
     from System.Globalization import CultureInfo as _CultureInfo
 
     _CultureInfo.DefaultThreadCurrentCulture = _CultureInfo.InvariantCulture
@@ -150,22 +151,9 @@ try:  # work around a number formatting bug in the EDB API for non-English local
 
     edb_initialized = True
 
-except (ImportError, RuntimeError):  # pragma: no cover
-    if is_windows:
-        warnings.warn(
-            "The clr is missing. Please ensure that you have installed the required dependencies. "
-            "They can be installed using 'pip install pyedb[dotnet]'."
-        )
-        edb_initialized = False
-    _clr = None
-    String = None
-    Double = None
-    Convert = None
-    List = None
-    Tuple = None
-    Dictionary = None
-    Array = None
-    edb_initialized = False
+except (ImportError, RuntimeError) as error:  # pragma: no cover
+    raise RuntimeError(f"Dotnet initialization error: {error}")
+
 
 if "win32com" in modules:
     try:

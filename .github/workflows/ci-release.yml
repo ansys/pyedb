@@ -110,7 +110,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '0'
     steps:
@@ -172,7 +172,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '1'
     steps:
@@ -372,7 +372,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '0'
     steps:
@@ -396,7 +396,7 @@ jobs:
       - name: Install os packages
         run: |
           sudo apt update
-          sudo apt install libgl1-mesa-glx -y
+          sudo apt install libgl1 libglx-mesa0 -y
 
       - name: Install uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
@@ -446,7 +446,7 @@ jobs:
     permissions:
       contents: read
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
       USE_GRPC: '1'
     steps:
@@ -470,7 +470,7 @@ jobs:
       - name: Install os packages
         run: |
           sudo apt update
-          sudo apt install libgl1-mesa-glx -y
+          sudo apt install libgl1 libglx-mesa0 -y
 
       - name: Install uv
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
@@ -609,7 +609,7 @@ jobs:
     needs: [smoke-tests]
     runs-on: [ Linux, self-hosted, pyedb ]
     env:
-      ANSYSEM_ROOT261: '/usr/ansys_inc/v261/AnsysEM'
+      ANSYSEM_ROOT271: '/usr/ansys_inc/v271/AnsysEM'
       ANS_NODEPCHECK: '1'
     steps:
       - name: Install Git and checkout project
