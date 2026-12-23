@@ -144,6 +144,8 @@ try:  # work around a number formatting bug in the EDB API for non-English local
     from System.Globalization import CultureInfo as _CultureInfo
 
     _CultureInfo.DefaultThreadCurrentCulture = _CultureInfo.InvariantCulture
+    from System import Array, Convert, Double, String, Tuple
+    from System.Collections.Generic import Dictionary, List
     edb_initialized = True
 
 except (ImportError, RuntimeError) as error:  # pragma: no cover
