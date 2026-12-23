@@ -148,10 +148,8 @@ try:  # work around a number formatting bug in the EDB API for non-English local
     from System import Array, Convert, Double, String, Tuple
     from System.Collections.Generic import Dictionary, List
 
-    edb_initialized = True
-
 except (ImportError, RuntimeError) as error:  # pragma: no cover
-    warnings.warn(
+    raise RuntimeError(
         "Failed to initialize the CLR. Please ensure that you have installed the required dependencies. "
         "They can be installed using 'pip install pyedb[dotnet]'. "
         f"Initialization error: {error}"
@@ -164,7 +162,7 @@ except (ImportError, RuntimeError) as error:  # pragma: no cover
     Tuple = None
     Dictionary = None
     Array = None
-    edb_initialized = False
+
 
 if "win32com" in modules:
     try:
