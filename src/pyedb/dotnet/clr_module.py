@@ -87,7 +87,7 @@ if is_linux:  # pragma: no cover
                 "https://aedt.docs.pyansys.com/version/stable/release_1_0.html#dotnet-changes-in-linux"
             )
             raise RuntimeError(".NET is not found. PyEDB can only work in gRPC (client) mode.") from error
-        
+
     # Use specified .NET root folder
     else:
         dotnet_root = Path(os.environ["DOTNET_ROOT"])
